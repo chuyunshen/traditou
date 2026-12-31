@@ -70,11 +70,16 @@ export class SubtitleTranslator {
         this.queue = [];
     }
 
-    // Some sites send the whole episode at once, so start from what is about to be shown
+    // Some sites send the whole episode at once, so start from what is about to be shown. What has
+    // already been shown comes last.
     takeNext() {
         const currentTime = this.getCurrentTime();
-        const index = this.queue.findIndex(({ cue }) => cue.endTime >= currentTime);
-        return this.queue.splice(Math.max(index, 0), 1)[0];
+        const getWait = ({ cue }) => (cue.endTime >= currentTime ? cue.endTime : Infinity);
+        let next = 0;
+        for (let i = 1; i < this.queue.length; i++) {
+            if (getWait(this.queue[i]) < getWait(this.queue[next])) next = i;
+        }
+        return this.queue.splice(next, 1)[0];
     }
 
     async run() {

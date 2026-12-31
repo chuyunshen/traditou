@@ -9,6 +9,7 @@ import { createVideo, getShownSubtitles, installBrowser, setPlayerCaptions } fro
 // jsdom can't read VTT files, so the "files" in these tests are cues in JSON
 jest.unstable_mockModule("../content/core/cues", () => ({ ...cues, parseVtt: async text => JSON.parse(text) }));
 const { VideoPlayerAdapter } = await import("../content/core/VideoPlayerAdapter");
+const { askForReview } = await import("../content/core/reviewRequest");
 const { SubtitleTranslator } = await import("../content/core/translator");
 const { getDefaultLanguage } = await import("../languages");
 const { services } = await import("../content/services");
@@ -28,7 +29,9 @@ async function start(hostname, mode, level, { hasTranslator = true } = {}) {
     document.body.innerHTML = `<main><div id="site-subtitles" class="${selector.slice(1)}"></div></main>`;
     video = createVideo("blob:episode-1");
     document.querySelector("main").append(video);
-    await new VideoPlayerAdapter(services[hostname]).initialize();
+    const adapter = new VideoPlayerAdapter(services[hostname]);
+    await adapter.initialize();
+    return adapter;
 }
 
 function isSiteSubtitleVisible() {
@@ -175,6 +178,21 @@ describe("difficult words", () => {
     });
 });
 
+test("translates what is about to be shown first", async () => {
+    const translator = new SubtitleTranslator(() => 15);
+    const order = [];
+    const add = (startTime, name) => translator.add(cue(startTime, startTime + 5, name), async () => order.push(name));
+    add(0, "past");
+    add(100, "later");
+    add(20, "next");
+    add(12, "now");
+    add(100, "later, difficult words");
+    add(12, "now, difficult words");
+    translator.translator = { translate: async text => text };
+    await translator.run();
+    expect(order).toEqual(["now", "now, difficult words", "next", "later", "later, difficult words", "past"]);
+});
+
 describe("browsers without built-in translation", () => {
     test("shows what Google Translate makes of the page", async () => {
         await start("telequebec.tv", "dual-mode", "B1", { hasTranslator: false });
@@ -197,6 +215,17 @@ describe("browsers without built-in translation", () => {
         expect(document.getElementById("language-setting").hidden).toBe(true);
         expect(document.getElementById("dual-mode").disabled).toBe(false);
     });
+});
+
+test("keeps the site's subtitles visible until there are others to show", async () => {
+    await start("telequebec.tv");
+    expect(isSiteSubtitleVisible()).toBe(true);
+    loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);
+    await wait();
+    expect(isSiteSubtitleVisible()).toBe(false);
+    video.currentSrc = "blob:episode-2";
+    await wait();
+    expect(isSiteSubtitleVisible()).toBe(true);
 });
 
 describe("subtitle position", () => {
@@ -238,6 +267,19 @@ describe("Prime Video", () => {
         await loadTtml("fr", "fr", "- Un &amp; deux<br />- <span>Trois</span><br />quatre");
         expect(getShownSubtitles(video)).toEqual(["- Un & deux - Trois quatre\n[en] - Un & deux - Trois quatre"]);
         expect(isSiteSubtitleVisible()).toBe(false);
+    });
+
+    test("reads an MP4 file with several TTML documents", async () => {
+        await start("www.primevideo.com");
+        chrome.i18n = { detectLanguage: async () => ({ languages: [{ language: "fr" }] }) };
+        const part = (...cues) => `\0\u0001mdat<?xml version="1.0"?><tt xmlns="http://www.w3.org/ns/ttml"><body><div>${
+            cues.map(([start, end, text]) => `<p begin="00:00:0${start}" end="00:00:0${end}">${text}</p>`).join("")
+        }</div></body></tt>\0moof\ufffd`;
+        const text = part([1, 2, "Un"], [3, 5, "Deux"]) + part([3, 5, "Deux"], [6, 7, "Trois"], [8, 9, "Trois"]);
+        globalThis.fetch = async () => ({ ok: true, text: async () => text });
+        chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url: "https://site/1_text_1.mp4", format: "ttml" });
+        await wait();
+        expect(getShownSubtitles(video)).toEqual(["Un", "Deux", "Trois", "Trois"].map(text => `${text}\n[en] ${text}`));
     });
 
     test("leaves subtitles in other languages alone, until French is chosen", async () => {
@@ -325,6 +367,63 @@ describe("Prime Video", () => {
         button.remove();
         await wait();
         expect(getBottom()).toBe("5%");
+    });
+});
+
+describe("review request", () => {
+    const getRequest = () => document.getElementById("traditou-review-request");
+    const watch = async (adapter, episode, minutes) => {
+        video.currentSrc = `blob:${episode}`;
+        setPlayerCaptions(video, [cue(1, 2, episode)]);
+        await wait();
+        for (let i = 0; i < minutes; i++) adapter.countMinute();
+        await wait();
+    };
+
+    test("comes after five episodes, once", async () => {
+        const adapter = await start("ici.tou.tv");
+        jest.spyOn(video, "paused", "get").mockReturnValue(false);
+        await watch(adapter, "short", 5);
+        for (const episode of ["1", "2", "3", "4"]) await watch(adapter, episode, 30);
+        await askForReview();
+        expect(getRequest()).toBeNull();
+
+        await watch(adapter, "5", 11);
+        await askForReview();
+        expect(getRequest()).not.toBeNull();
+        getRequest().shadowRoot.querySelector("button").click();
+        expect(getRequest()).toBeNull();
+        await askForReview();
+        expect(getRequest()).toBeNull();
+    });
+
+    test("doesn't count while Traditou is off or the video is paused", async () => {
+        const adapter = await start("ici.tou.tv", "off");
+        const isPaused = jest.spyOn(video, "paused", "get").mockReturnValue(false);
+        await watch(adapter, "1", 30);
+        await chrome.storage.local.set({ mode: "dual-mode" });
+        isPaused.mockReturnValue(true);
+        await watch(adapter, "2", 30);
+        expect((await chrome.storage.local.get()).watchedEpisodes).toBeUndefined();
+    });
+
+    test("makes way for a video, and comes back another time", async () => {
+        await start("ici.tou.tv");
+        await chrome.storage.local.set({ watchedEpisodes: 5 });
+        await askForReview();
+        video.muted = true;
+        video.dispatchEvent(new Event("playing"));
+        expect(getRequest()).not.toBeNull();
+        video.muted = false;
+        video.dispatchEvent(new Event("playing"));
+        expect(getRequest()).toBeNull();
+
+        await askForReview();
+        expect(getRequest()).not.toBeNull();
+        await jest.advanceTimersByTimeAsync(6000);
+        document.body.replaceChildren();
+        await askForReview();
+        expect(getRequest()).toBeNull();
     });
 });
 

@@ -15,7 +15,7 @@ Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites ch
 - [ ] Position: subtitles don't touch the bottom of the screen, and stay above the player's controls when these are visible.
 - [ ] Tou.tv: subtitles also work when the site's own are turned off.
 - [ ] Prime Video: English subtitles are left alone, and choosing French afterwards works. Subtitles are still at the right time after an ad.
-- [ ] With an ad blocker (uBlock Origin Lite).
+- [ ] With an ad blocker (uBlock Origin Lite). Check Prime Video too: it sends its subtitles in another way.
 - [ ] In each browser: Chrome, Edge and Chromium.
 
 Never click on ads while testing. Some shows have no subtitles, for example Mystery Road: les origines on Tou.tv.

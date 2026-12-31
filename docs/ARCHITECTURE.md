@@ -34,14 +34,16 @@ flowchart TD
 | `content/core/VideoPlayerAdapter.js` | Connects everything: videos, episodes, settings, styles. |
 | `content/core/cues.js` | Reads subtitle files and corrects their times. |
 | `content/core/rollingCueMerger.js` | Merges rolling captions. |
-| `content/core/translator.js` | Queue for the built-in translator. What is about to be shown goes first. |
+| `content/core/translator.js` | Queue for the built-in translator. What is shown next goes first. |
 | `content/core/difficultWords.js` | Finds and translates the words above the user's level. |
 | `content/core/quebecWords.js` | Québec words: common ones to skip, others with a standard French equivalent. |
 | `content/core/subtitleTracks.js` | The text tracks on the video. |
 | `content/core/ttml.js` | Reads Prime Video's subtitle format. |
 | `content/core/originalSubtitles.js` | Keeps our subtitles in step with the site's own ones, for Prime Video. |
+| `content/core/reviewRequest.js` | Asks for a review once, after five episodes. |
 | `languages.js` | Languages to translate to. Shared by the popup and the pages. |
 | `settings.js` | The options on the popup, the welcome page and the update page. |
+| `_locales/` | The name and summary in the Web Store, in English, French and Spanish. |
 | `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js`. |
 
 `npm run build` bundles `content/` into `dist/content_bundle.js`, which is what the extension loads.
@@ -74,6 +76,8 @@ When the source of the video changes, all subtitles are removed, and files of th
 - Setting a text track to the mode it already has makes the subtitles flicker.
 - Chrome can keep drawing a subtitle that was removed while the source of the video changed. `clearCues` turns the track off and on to prevent it.
 - Prime Video has subtitles in several languages, and some French files say they are English. So the language is detected from the text, and subtitles that aren't French are left alone.
+- Prime Video sends its subtitles as a `.ttml2` file, or as an MP4 file with the same TTML inside. We have seen the second one with an ad blocker.
+- The site's subtitles are only hidden once there are others to show. If a site changes, viewers still have the original ones.
 - Prime Video removes its controls from the page when they fade out. On the other sites they get a class.
 
 ## Adding a site

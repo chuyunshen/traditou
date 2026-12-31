@@ -2,8 +2,9 @@
   
     "manifest_version": 3,
   
-    "name": "Traditou: Dual Subtitles for Prime & More",
-    "description": "Learn French with dual subtitles, or translate only difficult words, on Tou.tv, TeleQuebec.tv, TV5Plus.ca and PrimeVideo.",
+    "name": "__MSG_name__",
+    "description": "__MSG_description__",
+    "default_locale": "en",
     "version": "1.4.0",
     "icons": {
       "128":"icons/icon128.png",

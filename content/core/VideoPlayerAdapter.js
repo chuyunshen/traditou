@@ -3,6 +3,7 @@ import { getDefaultLanguage } from "../../languages";
 import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
 import { log } from "./logger";
 import { getOriginalText, getShift } from "./originalSubtitles";
+import { EpisodeCounter } from "./reviewRequest";
 import { RollingCueMerger } from "./rollingCueMerger";
 import {
     addTracks, clearCues, getPlayerCues, hasActiveCue, isTrackShowing, setCue, shiftTrackCues, showTrack,
@@ -14,6 +15,7 @@ const DEFAULT_MODE = "dual-mode";
 const READ_CAPTIONS_INTERVAL_MS = 500;
 const FOLLOW_ORIGINALS_INTERVAL_MS = 100;
 const AD_AFTER_MS = 300;
+const MINUTE_MS = 60_000;
 // Keeps the subtitles off the bottom edge of the video
 const BOTTOM_MARGIN = "5%";
 
@@ -40,8 +42,8 @@ export class VideoPlayerAdapter {
         this.lastFile = Promise.resolve();
         this.playlistOffsets = new Map();
         this.merger = new RollingCueMerger();
+        this.episodeCounter = new EpisodeCounter();
         this.areControlsShown = false;
-        this.isOtherLanguage = false; // the site's subtitles aren't French, so leave them alone
         this.originalText = "";
         this.originalTextTime = 0;
         this.isAdPlaying = false;
@@ -76,6 +78,7 @@ export class VideoPlayerAdapter {
 
         this.onPageChange();
         this.translator.setLanguage(this.language);
+        setInterval(() => this.countMinute(), MINUTE_MS);
         if (this.config.hasRollingCaptions) {
             setInterval(() => this.readRollingCaptions(), READ_CAPTIONS_INTERVAL_MS);
         }
@@ -185,8 +188,14 @@ export class VideoPlayerAdapter {
                 const cues = format === "ttml" ? parseTtml(text) : await this.parseCues(url, text);
                 const isOtherLanguage = format === "ttml" && !await isFrench(cues);
                 if (videoSrc !== this.videoSrc) return; // another episode has started
+                if (isOtherLanguage) {
+                    log.info("Leaving subtitles alone that aren't in French");
+                    return;
+                }
                 if (format === "ttml") {
-                    this.replaceSubtitles(cues, isOtherLanguage);
+                    // The file has all subtitles of the video, and there can be several French versions
+                    this.clearSubtitles();
+                    this.addCues(flattenCues(cues));
                     return;
                 }
                 this.addCues(this.config.hasRollingCaptions ? this.merger.add(cues) : flattenCues(cues));
@@ -200,17 +209,6 @@ export class VideoPlayerAdapter {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP status ${response.status}`);
         return response.text();
-    }
-
-    // For files with all the subtitles of the video. Prime Video has several languages to choose from.
-    replaceSubtitles(cues, isOtherLanguage) {
-        log.info(`${cues.length} cues, ${isOtherLanguage ? "not " : ""}in French`);
-        if (!isOtherLanguage) {
-            this.clearSubtitles();
-            this.addCues(flattenCues(cues));
-        }
-        this.isOtherLanguage = isOtherLanguage && this.cues.size === 0;
-        this.updateStyles();
     }
 
     async parseCues(url, text) {
@@ -249,6 +247,11 @@ export class VideoPlayerAdapter {
         this.updateStyles();
     }
 
+    countMinute() {
+        const isWatching = this.video && !this.video.paused && this.cues.size > 0 && this.mode !== "off";
+        if (isWatching) this.episodeCounter.addMinute(this.videoSrc);
+    }
+
     // ---------------------------------------------------------------- Subtitles
 
     addCues(cues) {
@@ -265,6 +268,7 @@ export class VideoPlayerAdapter {
             this.translate(cue);
             this.annotate(cue);
         }
+        if (this.cues.size === cues.length) this.updateStyles(); // the first ones
     }
 
     // Translates the whole cue
@@ -323,8 +327,6 @@ export class VideoPlayerAdapter {
         this.clearSubtitles();
         this.fetchedUrls.clear();
         this.merger = new RollingCueMerger();
-        this.isOtherLanguage = false;
-        this.updateStyles();
     }
 
     clearSubtitles() {
@@ -333,6 +335,7 @@ export class VideoPlayerAdapter {
         this.translator.clear();
         this.wrapper.replaceChildren();
         clearCues(this.video);
+        this.updateStyles();
     }
 
     // ---------------------------------------------------------------- Styles
@@ -345,7 +348,8 @@ export class VideoPlayerAdapter {
     }
 
     updateStyles() {
-        const areOriginalsHidden = this.mode !== "off" && !this.isOtherLanguage;
+        // Without subtitles of our own, e.g. because the site has changed, leave the site's visible
+        const areOriginalsHidden = this.mode !== "off" && this.cues.size > 0;
         // Don't use "display: none" for the site's subtitles: Tou.tv measures them before showing them,
         // so they would stay hidden after turning Traditou off.
         // Apple devices ignore the background, it's set in their accessibility settings

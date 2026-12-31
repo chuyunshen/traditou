@@ -128,7 +128,7 @@ h4 {
 #popup-body {
     font-size: 16px;
     width: 350px; 
-    margin: 30px;
+    margin: 40px;
     /* font-family: 'Noto Serif SC', serif; */
     font-family: 'Crimson Text', serif;
   }
@@ -217,7 +217,7 @@ h4 {
   }
 
   #language-setting {
-    margin-top: 10px;
+    margin-bottom: 14px;
   }
 
   .setting[hidden] {
@@ -256,11 +256,14 @@ h4 {
   .new-tag {
     position: absolute;
     z-index: 1;
-    top: -15px;
-    left: calc(100% - 4px);
+    top: -17px;
+    left: calc(100% - 19px);
     padding: 0 3px 1px;
     font: 700 23px/1 "Caveat", cursive;
     color: #af7835;
+    /* Keeps the word readable on top of the button */
+    -webkit-text-stroke: 5px white;
+    paint-order: stroke fill;
     border-bottom: 2px solid #af7835;
     border-radius: 0 0 40% 60%;
     transform: rotate(-3deg);

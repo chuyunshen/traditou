@@ -1,5 +1,7 @@
 function getFormat(url) {
   if (url.includes("ttml2")) return "ttml";
+  // Prime Video sometimes puts its TTML inside an MP4 file, e.g. with an ad blocker
+  if (/_text_\d+\.mp4/.test(url)) return "ttml";
   if (url.includes(".vtt")) return "vtt";
   if (/subtitle.*\.m3u8/.test(url)) return "playlist";
   return null;
