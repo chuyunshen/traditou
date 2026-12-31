@@ -128,7 +128,7 @@ h4 {
 #popup-body {
     font-size: 16px;
     width: 350px; 
-    margin: 20px;
+    margin: 30px;
     /* font-family: 'Noto Serif SC', serif; */
     font-family: 'Crimson Text', serif;
   }
@@ -217,7 +217,7 @@ h4 {
   }
 
   #language-setting {
-    margin-top: 14px;
+    margin-top: 10px;
   }
 
   .setting[hidden] {
@@ -270,7 +270,7 @@ h4 {
   #popup-title {
     font-size: 25px; 
     display: block; 
-    margin: 0 auto; 
+    margin: 0 auto 6px; 
     text-align: center; 
     padding-top: 0;
     font-family: "maler";
@@ -279,7 +279,11 @@ h4 {
   #popup-body #footer {
     margin-top: 12px;
     margin-bottom: 0;
-    padding-bottom: 6px;
+  }
+
+  /* Chrome shows at most 600px of a popup without scrolling */
+  #popup-body .radio-label {
+    margin: 6px 0;
   }
 
   #title-url {
