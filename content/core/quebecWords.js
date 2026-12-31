@@ -2,14 +2,56 @@
  * Québec words, which French word lists don't have or only know with another meaning.
  */
 
-// Heard all the time, so never treated as difficult
-const COMMON = new Set(`
-    asteure astheure ben blonde boutte cellulaire cenne cennes char chars chum chums cool correct
-    correcte coudonc crisse criss câlice câlisse déjeuner dîner dépanneur esti estie faque fun gang
-    icitte itou job jobs kid kids magasine magasines magasiné magasiner marde maudit maudite moé mononc niaise niaiser niaiseux
-    niaiseuse osti ostie pantoute party piasse piasses pis plate poutine puis souper tabarnac
-    tabarnak tantôt toune tounes toé tsé tuque youhou
-`.trim().split(/\s+/));
+// Heard all the time, so only difficult for an absolute beginner (A1)
+const COMMON = [
+    // [words, standard French equivalent that Chrome translates well]
+    ["asteure astheure", "maintenant"],
+    ["ben", "bien"],
+    ["blonde", "copine"],
+    ["boutte", "bout"],
+    ["cellulaire", "téléphone portable"],
+    ["cenne cennes", "centimes"],
+    ["char", "voiture"],
+    ["chars", "voitures"],
+    ["chum", "copain"],
+    ["chums", "amis"],
+    ["correct correcte", "d'accord"],
+    ["coudonc", "au fait"],
+    ["crisse criss câlice câlisse esti estie osti ostie tabarnac tabarnak", "bon sang"],
+    ["dépanneur", "magasin de quartier"],
+    ["faque", "alors"],
+    ["fun", "amusant"],
+    ["gang", "groupe"],
+    ["icitte", "ici"],
+    ["itou", "aussi"],
+    ["job jobs", "travail"],
+    ["kid", "enfant"],
+    ["kids", "enfants"],
+    ["magasine magasines magasiné magasiner", "faire des achats"],
+    ["marde", "merde"],
+    ["maudit maudite", "fichu"],
+    ["moé", "moi"],
+    ["mononc", "oncle"],
+    ["niaise niaiseux niaiseuse", "stupide"],
+    ["niaiser", "plaisanter"],
+    ["pantoute", "pas du tout"],
+    ["piasse piasses", "dollar"],
+    ["pis", "et"],
+    ["plate", "ennuyeux"],
+    ["souper", "repas du soir"],
+    ["tantôt", "plus tard"],
+    ["toé", "toi"],
+    ["toune", "chanson"],
+    ["tounes", "chansons"],
+    ["tsé", "tu sais"],
+    ["tuque", "chapeau"],
+    ["cool party puis", null], // translates well by itself
+];
+const COMMON_WORDS = new Map(COMMON.flatMap(([words, equivalent]) => words.split(" ").map(word => [word, equivalent])));
+
+// Never translated. "Déjeuner" is breakfast in Québec and lunch in France, "dîner" is lunch and
+// dinner, and the shows come from both. Chrome makes "Putin" of "poutine".
+const UNTRANSLATABLE = new Set(["déjeuner", "dîner", "poutine", "youhou"]);
 
 // Less common ones, with a standard French equivalent that translates well. Leave out words that
 // mean something else in France ("gosses"), since the shows also come from there.
@@ -51,9 +93,14 @@ const EQUIVALENTS = [
 ];
 
 export function isCommonInQuebec(word) {
-    return COMMON.has(word);
+    return COMMON_WORDS.has(word);
+}
+
+export function isUntranslatable(word) {
+    return UNTRANSLATABLE.has(word);
 }
 
 export function getFrenchEquivalent(word) {
+    if (COMMON_WORDS.has(word)) return COMMON_WORDS.get(word);
     return EQUIVALENTS.find(([pattern]) => pattern.test(word))?.[1] ?? null;
 }

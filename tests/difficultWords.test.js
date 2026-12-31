@@ -32,6 +32,11 @@ test("skips common Québec words, but not the less common ones", () => {
     expect(find("Ma blonde a pris mon char, mon chum est niaiseux, t'sais")).toEqual([]);
 });
 
+test("gives an absolute beginner the common Québec words too", () => {
+    expect(find("Tsé, ma blonde a une poutine dans son char", "A1")).toEqual(["Tsé", "blonde", "dans", "son", "char"]);
+    expect(find("Tsé, ma blonde a une poutine dans son char", "A2")).toEqual([]);
+});
+
 test("ignores translations that look like the word", () => {
     expect(isObvious("célébrer", "celebrate")).toBe(true);
     expect(isObvious("dirty", "Dirty")).toBe(true);
@@ -58,9 +63,22 @@ describe("annotating", () => {
         expect(translate.mock.calls).toEqual([["Il a [hébergé] son frère"]]);
     });
 
+    test("isn't confused by brackets in the subtitle", async () => {
+        const translate = jest.fn(async () => "(Julie) The [tablecloth] (laughs)");
+        expect(await annotateDifficultWords("[Julie] La nappe [rires]", "B1", translate))
+            .toBe("[Julie] La <ruby><b><u>nappe</u></b><rt>tablecloth</rt></ruby> [rires]");
+        expect(translate.mock.calls[0]).toEqual(["(Julie) La [nappe] (rires)"]);
+    });
+
     test("translates the word alone if the brackets are lost", async () => {
         const translate = async text => text === "nappe" ? "tablecloth" : "The tablecloth";
         expect(await annotateDifficultWords("La nappe", "B1", translate)).toContain("<rt>tablecloth</rt>");
+    });
+
+    test("translates common Québec words for an absolute beginner", async () => {
+        const translate = async text => ({ voiture: "car", copine: "girlfriend" })[text] ?? "";
+        expect(await annotateDifficultWords("ma blonde, un char", "A1", translate))
+            .toBe("ma <ruby><b><u>blonde</u></b><rt>girlfriend</rt></ruby>, un <ruby><b><u>char</u></b><rt>car</rt></ruby>");
     });
 
     test("translates Québec words by their standard French equivalent", async () => {

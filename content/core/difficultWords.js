@@ -1,4 +1,4 @@
-import { getFrenchEquivalent, isCommonInQuebec } from "./quebecWords";
+import { getFrenchEquivalent, isCommonInQuebec, isUntranslatable } from "./quebecWords";
 
 export const DEFAULT_LEVEL = "B1";
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
@@ -35,12 +35,14 @@ export function findDifficultWords(text, level, wordLevels) {
 
     const isDifficult = ({ word, start }) => {
         const normalized = normalize(word);
-        if (word.length < 3 || isCommonInQuebec(normalized)) return false;
+        if (word.length < 3 || isUntranslatable(normalized)) return false;
+        const isCommon = isCommonInQuebec(normalized);
+        if (isCommon && level !== "A1") return false;
         const wordLevel = wordLevels.get(normalized);
         if (/^\p{Lu}/u.test(word)) {
             // Probably a name
             const isAtStart = SENTENCE_START.test(text.slice(0, start));
-            if (!isAtStart || wordLevel === undefined) return false;
+            if (!isAtStart || (wordLevel === undefined && !isCommon)) return false;
         }
         if (level === "A1") return !ARTICLES.has(normalized);
         return getFrenchEquivalent(normalized) !== null || wordLevel === undefined || wordLevel > userLevel;
@@ -81,7 +83,10 @@ async function translateWord({ word, start, end }, text, translate) {
     const equivalent = getFrenchEquivalent(normalize(word));
     if (equivalent) return translate(equivalent);
 
-    const translation = await translate(`${text.slice(0, start)}[${word}]${text.slice(end)}`);
+    // Subtitles can have brackets of their own, e.g. for who is speaking
+    const [before, after] = [text.slice(0, start), text.slice(end)].map(part =>
+        part.replaceAll("[", "(").replaceAll("]", ")"));
+    const translation = await translate(`${before}[${word}]${after}`);
     // The brackets are usually still around the word after translating
     return translation.match(/\[([^\][]+)\]/)?.[1] ?? translate(word);
 }
