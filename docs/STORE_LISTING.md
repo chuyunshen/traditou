@@ -12,79 +12,124 @@ Choose the language at the top of the store listing page, and paste the text for
 
 Learn French with the shows you watch.
 
-Traditou shows the French subtitles of streaming websites together with a translation. You can also choose your French level and have only the difficult words translated, right under the word.
+Traditou shows the original French subtitles together with a translation. Or tell it your French level, and only the difficult words are translated, right under the word.
 
-WHAT YOU CAN SEE
-• Original + translated subtitles
-• Original subtitles + difficult words (new)
-• Original subtitles only
-• Translated subtitles only
+In other words: Traditou could already traduire tout. Now it can also traduire pas tout!
+
+NEW IN THIS VERSION
+• Translate only the difficult words, for your level (A1 to C1)
+• Automatic translation: no need to translate the page yourself anymore
+• More than 30 languages to translate to
+• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again, also when the next episode starts
+
+FOUR WAYS TO WATCH
+1. Original + translated subtitles
+2. Original subtitles + difficult words
+3. Original subtitles only
+4. Translated subtitles only
+
+Traditou also turns TV-style rolling captions, which are hard to follow, into subtitles that are easy to read.
 
 WHERE IT WORKS
-Tou.tv, TeleQuebec.tv, TV5Plus.ca and Prime Video.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca and Prime Video, for shows that have French subtitles. Noovo is now part of Crave, which is not supported.
 
 HOW TO USE IT
-1. Turn on the French subtitles in the video player.
-2. Play the video. Subtitles are translated automatically.
-3. Click the Traditou icon to choose what to see, your French level and your language.
+1. Turn on the French subtitles in the video player. On Tou.tv this isn't needed.
+2. Play the video. The subtitles are translated automatically.
+3. Click the Traditou icon to choose what to see, your level and your language. Pin it to Chrome's toolbar to keep it close.
 
-If only French shows up, click the video page once. The first time, Chrome downloads a small language model.
+If only French shows up, click the video page once. The first time, Chrome downloads a small language model. There is a detailed tutorial under "Help" in Traditou.
 
-Automatic translation needs Chrome 138 or later. In older versions, translate the page with Google Translate.
+Automatic translation needs Chrome 138 or later on a computer. In older versions, translate the page with Google Translate.
 
-Subtitles are translated on your computer, and Traditou doesn't collect any data. It is free and open source: https://github.com/chuyunshen/traditou
+PRIVACY
+Subtitles are translated on your computer, and Traditou doesn't collect any data. When you install it, Chrome warns that Traditou can read and change your data on some websites. These are the streaming websites above and the servers their subtitles come from. Traditou only uses this to read the subtitles and show them on the video.
+
+Traditou is free and open source: https://github.com/chuyunshen/traditou
+
+These websites change often, which can break Traditou. If that happens, please send me an email so that I can fix it!
 
 ### Français
 
 Apprenez le français avec les séries que vous regardez.
 
-Traditou affiche les sous-titres français des sites de diffusion avec leur traduction. Vous pouvez aussi choisir votre niveau de français et ne traduire que les mots difficiles, juste sous le mot.
+Traditou affiche les sous-titres français originaux avec leur traduction. Ou indiquez votre niveau de français, et seuls les mots difficiles sont traduits, juste sous le mot.
 
-CE QUE VOUS POUVEZ AFFICHER
-• Sous-titres originaux + traduction
-• Sous-titres originaux + mots difficiles (nouveau)
-• Sous-titres originaux seulement
-• Traduction seulement
+Autrement dit : Traditou savait déjà traduire tout. Maintenant, il sait aussi traduire pas tout !
+
+NOUVEAU DANS CETTE VERSION
+• Traduction des mots difficiles seulement, selon votre niveau (de A1 à C1)
+• Traduction automatique : plus besoin de traduire la page vous-même
+• Plus de 30 langues de traduction
+• Prime Video, Tou.tv, Télé-Québec et TV5+ fonctionnent à nouveau, même quand l'épisode suivant commence
+
+QUATRE FAÇONS DE REGARDER
+1. Sous-titres originaux + traduction
+2. Sous-titres originaux + mots difficiles
+3. Sous-titres originaux seulement
+4. Traduction seulement
+
+Traditou transforme aussi les sous-titres défilants de la télé, difficiles à suivre, en sous-titres faciles à lire.
 
 OÙ ÇA MARCHE
-Tou.tv, TeleQuebec.tv, TV5Plus.ca et Prime Video.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca et Prime Video, pour les émissions qui ont des sous-titres français. Noovo fait maintenant partie de Crave, qui n'est pas pris en charge.
 
 COMMENT L'UTILISER
-1. Activez les sous-titres français dans le lecteur vidéo.
+1. Activez les sous-titres français dans le lecteur vidéo. Sur Tou.tv, ce n'est pas nécessaire.
 2. Lancez la vidéo. Les sous-titres sont traduits automatiquement.
-3. Cliquez sur l'icône de Traditou pour choisir l'affichage, votre niveau de français et votre langue.
+3. Cliquez sur l'icône de Traditou pour choisir l'affichage, votre niveau et votre langue. Épinglez-la à la barre d'outils de Chrome pour la garder à portée de main.
 
-S'il n'y a que du français, cliquez une fois sur la page de la vidéo. La première fois, Chrome télécharge un petit modèle de langue.
+S'il n'y a que du français, cliquez une fois sur la page de la vidéo. La première fois, Chrome télécharge un petit modèle de langue. Un tutoriel détaillé se trouve sous « Help » dans Traditou. L'interface est en anglais.
 
-La traduction automatique demande Chrome 138 ou une version plus récente. Avec une version plus ancienne, traduisez la page avec Google Traduction.
+La traduction automatique demande Chrome 138 ou une version plus récente, sur un ordinateur. Avec une version plus ancienne, traduisez la page avec Google Traduction.
 
-Les sous-titres sont traduits sur votre ordinateur, et Traditou ne recueille aucune donnée. L'interface est en anglais. Traditou est gratuit et son code est ouvert : https://github.com/chuyunshen/traditou
+CONFIDENTIALITÉ
+Les sous-titres sont traduits sur votre ordinateur, et Traditou ne recueille aucune donnée. À l'installation, Chrome avertit que Traditou peut lire et modifier vos données sur certains sites. Ce sont les sites de diffusion ci-dessus et les serveurs d'où viennent leurs sous-titres. Traditou s'en sert seulement pour lire les sous-titres et les afficher sur la vidéo.
+
+Traditou est gratuit et son code est ouvert : https://github.com/chuyunshen/traditou
+
+Ces sites changent souvent, ce qui peut empêcher Traditou de fonctionner. Si cela arrive, écrivez-moi un courriel pour que je puisse le réparer !
 
 ### Español
 
 Aprende francés con las series que ves.
 
-Traditou muestra los subtítulos en francés de las plataformas de streaming junto con una traducción. También puedes elegir tu nivel de francés y traducir solo las palabras difíciles, justo debajo de cada palabra.
+Traditou muestra los subtítulos originales en francés junto con una traducción. O indica tu nivel de francés, y solo se traducen las palabras difíciles, justo debajo de cada palabra.
 
-QUÉ PUEDES VER
-• Subtítulos originales + traducción
-• Subtítulos originales + palabras difíciles (nuevo)
-• Solo subtítulos originales
-• Solo la traducción
+En otras palabras: Traditou ya sabía «traduire tout» (traducir todo). ¡Ahora también sabe «traduire pas tout» (traducir no todo)!
+
+NOVEDADES DE ESTA VERSIÓN
+• Traduce solo las palabras difíciles, según tu nivel (de A1 a C1)
+• Traducción automática: ya no tienes que traducir la página
+• Más de 30 idiomas de traducción
+• Prime Video, Tou.tv, Télé-Québec y TV5+ vuelven a funcionar, también cuando empieza el siguiente episodio
+
+CUATRO MANERAS DE VER
+1. Subtítulos originales + traducción
+2. Subtítulos originales + palabras difíciles
+3. Solo subtítulos originales
+4. Solo la traducción
+
+Traditou también convierte los subtítulos de televisión que se desplazan, difíciles de seguir, en subtítulos fáciles de leer.
 
 DÓNDE FUNCIONA
-Tou.tv, TeleQuebec.tv, TV5Plus.ca y Prime Video.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca y Prime Video, con los programas que tienen subtítulos en francés. Noovo ahora es parte de Crave, que no es compatible.
 
 CÓMO SE USA
-1. Activa los subtítulos en francés en el reproductor.
+1. Activa los subtítulos en francés en el reproductor. En Tou.tv no hace falta.
 2. Pon el video. Los subtítulos se traducen automáticamente.
-3. Haz clic en el icono de Traditou para elegir qué ver, tu nivel de francés y tu idioma.
+3. Haz clic en el icono de Traditou para elegir qué ver, tu nivel y tu idioma. Fíjalo en la barra de herramientas de Chrome para tenerlo a mano.
 
-Si solo aparece el francés, haz clic una vez en la página del video. La primera vez, Chrome descarga un pequeño modelo de idioma.
+Si solo aparece el francés, haz clic una vez en la página del video. La primera vez, Chrome descarga un pequeño modelo de idioma. Hay un tutorial detallado en «Help», dentro de Traditou. La interfaz está en inglés.
 
-La traducción automática necesita Chrome 138 o posterior. En versiones anteriores, traduce la página con el Traductor de Google.
+La traducción automática necesita Chrome 138 o posterior en una computadora. En versiones anteriores, traduce la página con el Traductor de Google.
 
-Los subtítulos se traducen en tu computadora y Traditou no recopila ningún dato. La interfaz está en inglés. Es gratis y de código abierto: https://github.com/chuyunshen/traditou
+PRIVACIDAD
+Los subtítulos se traducen en tu computadora y Traditou no recopila ningún dato. Al instalarlo, Chrome avisa que Traditou puede leer y cambiar tus datos en algunos sitios web. Son las plataformas mencionadas y los servidores de donde vienen sus subtítulos. Traditou solo lo usa para leer los subtítulos y mostrarlos en el video.
+
+Traditou es gratis y de código abierto: https://github.com/chuyunshen/traditou
+
+Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar. Si pasa, ¡escríbeme un correo para que pueda arreglarlo!
 
 ## What's new in 1.4.0
 
@@ -94,12 +139,19 @@ Los subtítulos se traducen en tu computadora y Traditou no recopila ningún dat
 • Prime Video, Tou.tv, TeleQuebec and TV5Plus work again, also in the next episode
 • Subtitles stay clear of the video controls and the edge of the screen
 
-## Reasons for the permissions
-
-- **storage:** remembers the chosen option, French level and language, and how many episodes were watched, to ask for a review once.
-- **webRequest:** notices when the video player loads a subtitle file, so that Traditou can show and translate it. Requests are not changed or stored.
-- **Host permissions:** the streaming websites, and the servers they load their subtitles from.
-
 ## Images
 
-Use the ones in `docs/store/`: four screenshots (1280 × 800) and the small promo tile (440 × 280).
+In `docs/store/`, as PNG files without transparency:
+
+- **Screenshots** (1280 × 800), in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`, `4-options`
+- **Small promo tile** (440 × 280): `small-promo-tile`
+- **Marquee promo tile** (1400 × 560): `marquee-promo-tile`
+
+## Privacy tab
+
+- **Single purpose:** Shows the subtitles of streaming websites with a translation, or with only the difficult words translated, for people who are learning French.
+- **storage:** Remembers the chosen option, French level and language, and how many episodes were watched, to ask for a review once. This stays in the browser.
+- **webRequest:** Notices when the video player loads a subtitle file, so that Traditou can show and translate it. Requests are not changed or stored.
+- **Host permissions:** The streaming websites (Tou.tv, TeleQuebec, TV5Plus and Prime Video), where the subtitles are shown, and the servers that these websites load their subtitle files from.
+- **Remote code:** No.
+- **Data usage:** Select nothing, since no data is collected, and tick the three statements at the bottom.
