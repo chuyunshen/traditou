@@ -13,6 +13,11 @@ test("finds the words above the level", () => {
     expect(find("Je suis allé à la maison parce que j'étais fatigué", "A2")).toEqual([]);
 });
 
+test("gives an absolute beginner nearly all words", () => {
+    expect(find("Bonjour Ricardo, je mange les pommes de mon frère", "A1"))
+        .toEqual(["Bonjour", "mange", "pommes", "mon", "frère"]);
+});
+
 test("handles apostrophes, hyphens and ligatures", () => {
     expect(find("Aujourd’hui, qu'est-ce qu’on fait jusqu'à midi? Quelqu'un vient-il? Sais-tu, le cœur...")).toEqual([]);
     expect(find("C'est l’héritage")).toEqual(["héritage"]);

@@ -2,6 +2,8 @@ import { getFrenchEquivalent, isCommonInQuebec } from "./quebecWords";
 
 export const DEFAULT_LEVEL = "B1";
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+// The only words that an absolute beginner (A1) doesn't need, besides those of one or two letters
+const ARTICLES = new Set(["les", "des", "une", "aux"]);
 
 // The apostrophes of these words don't separate two words
 const WORD = /aujourd['’]hui|quelqu['’]une?s?|t['’]sais|\p{L}+(?:-\p{L}+)*/giu;
@@ -24,7 +26,8 @@ function normalize(word) {
 }
 
 /**
- * Finds the words someone of this level may not know: "B1" gives the B2 words and up.
+ * Finds the words someone of this level may not know: "B1" gives the B2 words and up, "A1" gives
+ * nearly all words.
  * Returns their positions in the text as { word, start, end }.
  */
 export function findDifficultWords(text, level, wordLevels) {
@@ -39,6 +42,7 @@ export function findDifficultWords(text, level, wordLevels) {
             const isAtStart = SENTENCE_START.test(text.slice(0, start));
             if (!isAtStart || wordLevel === undefined) return false;
         }
+        if (level === "A1") return !ARTICLES.has(normalized);
         return getFrenchEquivalent(normalized) !== null || wordLevel === undefined || wordLevel > userLevel;
     };
 

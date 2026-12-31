@@ -4,7 +4,7 @@ Learn French with the shows you watch. Traditou shows the French subtitles of st
 
 Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob).
 
-![French subtitles with their English translation](screenshots/translated-subtitles.jpg)
+![The same subtitle with each option of Traditou](screenshots/options.gif)
 
 ![A subtitle with a translated difficult word](screenshots/difficult-words.jpg)
 
@@ -22,7 +22,7 @@ Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/trad
 | [Tou.tv](https://ici.tou.tv/) | Works |
 | [TeleQuebec](https://telequebec.tv/) | Works |
 | [TV5Plus](https://www.tv5plus.ca) | Works |
-| [Prime Video](https://primevideo.com) | Not tested recently |
+| [Prime Video](https://primevideo.com) | Works |
 
 Noovo is now part of Crave, which is not supported.
 
@@ -53,7 +53,6 @@ To try it, open `chrome://extensions`, turn on Developer mode, select "Load unpa
 
 ### Ideas
 
-- Test Prime Video again
 - Turn on the website's own subtitles automatically
 - Different colours for the French and translated subtitles
 - French version of the instructions

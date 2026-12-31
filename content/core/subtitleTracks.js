@@ -68,8 +68,26 @@ export function setCue(video, cue) {
     }
 }
 
+// Moves all cues in time
+export function shiftTrackCues(video, seconds) {
+    for (const track of getTracks(video)) {
+        for (const cue of [...track.cues]) {
+            cue.startTime += seconds;
+            cue.endTime += seconds;
+        }
+    }
+}
+
+export function hasActiveCue(video) {
+    return getTracks(video).some(track => track.activeCues?.length > 0);
+}
+
 export function clearCues(video) {
     for (const track of getTracks(video)) {
         for (const cue of [...track.cues]) track.removeCue(cue);
+        // Chrome can keep drawing the last subtitle when the video changes at the same time
+        const { mode } = track;
+        track.mode = "hidden";
+        track.mode = mode;
     }
 }

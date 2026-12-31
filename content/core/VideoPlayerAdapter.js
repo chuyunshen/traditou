@@ -1,14 +1,19 @@
-import { flattenCues, getPlaylistOffsets, getTimeOffset, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
+import { flattenCues, getPlaylistOffsets, getTimeOffset, isFrench, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
 import { getDefaultLanguage } from "../../languages";
 import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
 import { log } from "./logger";
+import { getOriginalText, getShift } from "./originalSubtitles";
 import { RollingCueMerger } from "./rollingCueMerger";
-import { addTracks, clearCues, getPlayerCues, isTrackShowing, setCue, showTrack } from "./subtitleTracks";
+import {
+    addTracks, clearCues, getPlayerCues, hasActiveCue, isTrackShowing, setCue, shiftTrackCues, showTrack,
+} from "./subtitleTracks";
 import { isPageTranslated, SubtitleTranslator } from "./translator";
-import { convertTTMLtoVTT } from "./ttmlToVtt";
+import { parseTtml } from "./ttml";
 
 const DEFAULT_MODE = "dual-mode";
 const READ_CAPTIONS_INTERVAL_MS = 500;
+const FOLLOW_ORIGINALS_INTERVAL_MS = 100;
+const AD_AFTER_MS = 300;
 // Keeps the subtitles off the bottom edge of the video
 const BOTTOM_MARGIN = "5%";
 
@@ -36,6 +41,10 @@ export class VideoPlayerAdapter {
         this.playlistOffsets = new Map();
         this.merger = new RollingCueMerger();
         this.areControlsShown = false;
+        this.isOtherLanguage = false; // the site's subtitles aren't French, so leave them alone
+        this.originalText = "";
+        this.originalTextTime = 0;
+        this.isAdPlaying = false;
         this.fontSize = null;
 
         this.wrapper = document.createElement("div");
@@ -45,7 +54,7 @@ export class VideoPlayerAdapter {
 
         this.translator = new SubtitleTranslator(() => this.video?.currentTime ?? 0);
         this.resizeObserver = new ResizeObserver(() => this.updateFontSize());
-        this.controlBarObserver = new MutationObserver(() => this.onControlBarChange());
+        this.controlBarObserver = new MutationObserver(() => this.updateControls());
         this.controlBar = null;
     }
 
@@ -70,6 +79,9 @@ export class VideoPlayerAdapter {
         if (this.config.hasRollingCaptions) {
             setInterval(() => this.readRollingCaptions(), READ_CAPTIONS_INTERVAL_MS);
         }
+        if (this.config.hasAdsInVideo) {
+            setInterval(() => this.followOriginals(), FOLLOW_ORIGINALS_INTERVAL_MS);
+        }
     }
 
     // ---------------------------------------------------------------- Video
@@ -93,12 +105,14 @@ export class VideoPlayerAdapter {
         }
 
         const { controlBarSelector } = this.config;
-        const controlBar = controlBarSelector && document.querySelector(controlBarSelector);
-        if (controlBar && controlBar !== this.controlBar) {
+        const controlBar = document.querySelector(controlBarSelector);
+        if (controlBar !== this.controlBar) {
             this.controlBar = controlBar;
             this.controlBarObserver.disconnect();
-            this.controlBarObserver.observe(controlBar, { attributes: true, attributeFilter: ["class"] });
-            this.onControlBarChange();
+            if (controlBar) {
+                this.controlBarObserver.observe(controlBar, { attributes: true, attributeFilter: ["class"] });
+            }
+            this.updateControls();
         }
     }
 
@@ -114,8 +128,9 @@ export class VideoPlayerAdapter {
     }
 
     // Move the subtitles up while the player's controls are visible
-    onControlBarChange() {
-        const areControlsShown = !this.controlBar.classList.contains(this.config.controlsHiddenClass);
+    updateControls() {
+        const areControlsShown = !!this.controlBar
+            && !this.controlBar.classList.contains(this.config.controlsHiddenClass);
         if (areControlsShown === this.areControlsShown) return;
         this.areControlsShown = areControlsShown;
         this.updateStyles();
@@ -167,8 +182,13 @@ export class VideoPlayerAdapter {
                     this.playlistOffsets = getPlaylistOffsets(text);
                     return;
                 }
-                const cues = await this.parseCues(url, format, text);
+                const cues = format === "ttml" ? parseTtml(text) : await this.parseCues(url, text);
+                const isOtherLanguage = format === "ttml" && !await isFrench(cues);
                 if (videoSrc !== this.videoSrc) return; // another episode has started
+                if (format === "ttml") {
+                    this.replaceSubtitles(cues, isOtherLanguage);
+                    return;
+                }
                 this.addCues(this.config.hasRollingCaptions ? this.merger.add(cues) : flattenCues(cues));
             } catch (error) {
                 log.error("Could not load subtitles:", url, error);
@@ -182,8 +202,19 @@ export class VideoPlayerAdapter {
         return response.text();
     }
 
-    async parseCues(url, format, text) {
-        const cues = await parseVtt(format === "ttml" ? convertTTMLtoVTT(text) : text);
+    // For files with all the subtitles of the video. Prime Video has several languages to choose from.
+    replaceSubtitles(cues, isOtherLanguage) {
+        log.info(`${cues.length} cues, ${isOtherLanguage ? "not " : ""}in French`);
+        if (!isOtherLanguage) {
+            this.clearSubtitles();
+            this.addCues(flattenCues(cues));
+        }
+        this.isOtherLanguage = isOtherLanguage && this.cues.size === 0;
+        this.updateStyles();
+    }
+
+    async parseCues(url, text) {
+        const cues = await parseVtt(text);
         log.info(`${cues.length} cues in ${url}`);
         if (isThumbnailTrack(cues)) return [];
         const offset = this.config.timesRestartInEachFile
@@ -197,6 +228,25 @@ export class VideoPlayerAdapter {
         this.onPageChange();
         if (this.config.hasEmbeddedCaptions) this.addCues(this.merger.add(getPlayerCues(this.video)));
         this.addCues(this.merger.takeDue(this.video.currentTime));
+    }
+
+    // Shows our subtitles when the site shows its own, see originalSubtitles.js
+    followOriginals() {
+        if (!this.video || this.video.seeking || this.cues.size === 0) return;
+
+        const text = getOriginalText(this.config.originalSubtitlesSelector);
+        if (text) this.originalTextTime = performance.now();
+        if (text && text !== this.originalText) {
+            const shift = getShift(text, [...this.cues.keys()], this.video.currentTime);
+            if (shift) this.shiftSubtitles(shift);
+        }
+        this.originalText = text;
+
+        // We have a subtitle for this moment, but the site doesn't show any
+        const isAdPlaying = hasActiveCue(this.video) && performance.now() - this.originalTextTime > AD_AFTER_MS;
+        if (isAdPlaying === this.isAdPlaying) return;
+        this.isAdPlaying = isAdPlaying;
+        this.updateStyles();
     }
 
     // ---------------------------------------------------------------- Subtitles
@@ -259,12 +309,28 @@ export class VideoPlayerAdapter {
         }
     }
 
+    shiftSubtitles(seconds) {
+        log.info(`Moving the subtitles by ${seconds.toFixed(1)} s`);
+        for (const cue of this.cues.keys()) {
+            cue.startTime += seconds;
+            cue.endTime += seconds;
+        }
+        shiftTrackCues(this.video, seconds);
+    }
+
+    // Prepares for another episode
     removeAllCues() {
+        this.clearSubtitles();
+        this.fetchedUrls.clear();
+        this.merger = new RollingCueMerger();
+        this.isOtherLanguage = false;
+        this.updateStyles();
+    }
+
+    clearSubtitles() {
         this.cues.clear();
         this.pendingCues.clear();
         this.translator.clear();
-        this.fetchedUrls.clear();
-        this.merger = new RollingCueMerger();
         this.wrapper.replaceChildren();
         clearCues(this.video);
     }
@@ -279,14 +345,17 @@ export class VideoPlayerAdapter {
     }
 
     updateStyles() {
+        const areOriginalsHidden = this.mode !== "off" && !this.isOtherLanguage;
         // Don't use "display: none" for the site's subtitles: Tou.tv measures them before showing them,
         // so they would stay hidden after turning Traditou off.
         // Apple devices ignore the background, it's set in their accessibility settings
         this.styleElement.textContent = `
             video {
                 ruby-position: under;
+                ruby-align: center;
             }
             video::-webkit-media-text-track-container {
+                ${this.isAdPlaying ? "opacity: 0;" : ""}
                 transform: translateY(-${this.areControlsShown ? `${this.config.controlsHeight}px` : BOTTOM_MARGIN});
             }
             video::cue(rt) {
@@ -299,7 +368,7 @@ export class VideoPlayerAdapter {
                 font-weight: bold;
                 ${this.fontSize ? `font-size: ${this.fontSize}px;` : ""}
             }
-            ${this.mode === "off" ? "" : `${this.config.originalSubtitlesSelector} { opacity: 0 !important; }`}
+            ${areOriginalsHidden ? `${this.config.originalSubtitlesSelector} { opacity: 0 !important; }` : ""}
         `;
     }
 }

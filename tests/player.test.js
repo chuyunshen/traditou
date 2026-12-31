@@ -141,7 +141,7 @@ describe("difficult words", () => {
     });
 
     test("translates words above the chosen level only", async () => {
-        await start("telequebec.tv", "words-mode", "A1");
+        await start("telequebec.tv", "words-mode", "A2");
         loadFile("https://site/1.vtt", [cue(1, 2, text)]);
         await wait();
         expect(getShownSubtitles(video)).toEqual([annotated]);
@@ -155,7 +155,7 @@ describe("difficult words", () => {
 
         await openPopup();
         const select = document.getElementById("level");
-        for (const [level, expected] of [["A1", annotated], ["C1", text], ["A1", annotated]]) {
+        for (const [level, expected] of [["A2", annotated], ["C1", text], ["A2", annotated]]) {
             select.value = level;
             select.dispatchEvent(new Event("change"));
             await wait();
@@ -165,7 +165,7 @@ describe("difficult words", () => {
     });
 
     test("still works in the next episode", async () => {
-        await start("telequebec.tv", "words-mode", "A1");
+        await start("telequebec.tv", "words-mode", "A2");
         const nextVideo = createVideo("blob:episode-2");
         video.replaceWith(nextVideo);
         await wait();
@@ -217,6 +217,112 @@ describe("subtitle position", () => {
         expect(getBottom()).toBe("100px");
 
         controls.classList.replace("rcplayer-show", "rcplayer-hidden");
+        await wait();
+        expect(getBottom()).toBe("5%");
+    });
+});
+
+describe("Prime Video", () => {
+    const loadTtml = async (name, language, ...lines) => {
+        chrome.i18n = { detectLanguage: async () => ({ languages: [{ language, percentage: 98 }] }) };
+        // The wrong language on purpose, as in some of the files
+        const text = `<tt xmlns="http://www.w3.org/ns/ttml" xml:lang="${language === "fr" ? "en" : "fr"}"><body><div>${
+            lines.map(line => `<p begin="00:00:01.000" end="00:00:02.500">${line}</p>`).join("")}</div></body></tt>`;
+        globalThis.fetch = async () => ({ ok: true, text: async () => text });
+        chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url: `https://site/${name}.ttml2`, format: "ttml" });
+        await wait();
+    };
+
+    test("shows the subtitles of a TTML file", async () => {
+        await start("www.primevideo.com");
+        await loadTtml("fr", "fr", "- Un &amp; deux<br />- <span>Trois</span><br />quatre");
+        expect(getShownSubtitles(video)).toEqual(["- Un & deux - Trois quatre\n[en] - Un & deux - Trois quatre"]);
+        expect(isSiteSubtitleVisible()).toBe(false);
+    });
+
+    test("leaves subtitles in other languages alone, until French is chosen", async () => {
+        await start("www.primevideo.com");
+        await loadTtml("en", "en", "One");
+        expect(getShownSubtitles(video)).toEqual([]);
+        expect(isSiteSubtitleVisible()).toBe(true);
+
+        await loadTtml("fr", "fr", "Un");
+        expect(getShownSubtitles(video)).toEqual(["Un\n[en] Un"]);
+        expect(isSiteSubtitleVisible()).toBe(false);
+    });
+
+    test("choosing another French version replaces the subtitles", async () => {
+        await start("www.primevideo.com");
+        await loadTtml("fr-CA", "fr", "Un char");
+        await loadTtml("fr-FR", "fr", "Une voiture");
+        expect(getShownSubtitles(video)).toEqual(["Une voiture\n[en] Une voiture"]);
+    });
+
+    test("next episode: same <video>, new source", async () => {
+        await start("www.primevideo.com");
+        await loadTtml("1", "fr", "Un");
+        video.currentSrc = "blob:episode-2";
+        await loadTtml("2", "fr", "Deux");
+        expect(getShownSubtitles(video)).toEqual(["Deux\n[en] Deux"]);
+    });
+
+    describe("after an ad in the video", () => {
+        const getStart = text => video.textTracks[0].cues.find(cue => cue.text.startsWith(text)).startTime;
+        const showSiteSubtitle = async (text, time) => {
+            video.currentTime = time;
+            document.getElementById("site-subtitles").textContent = text;
+            await wait();
+        };
+
+        beforeEach(async () => {
+            await start("www.primevideo.com");
+            jest.spyOn(console, "log").mockImplementation(() => {});
+            const cues = [[10, "Un"], [20, "Deux<br />trois"], [30, "[rires]"], [50, "[rires]"]]
+                .map(([start, text]) => `<p begin="00:00:${start}.000" end="00:00:${start + 5}.000">${text}</p>`);
+            chrome.i18n = { detectLanguage: async () => ({ languages: [{ language: "fr" }] }) };
+            globalThis.fetch = async () => ({
+                ok: true,
+                text: async () => `<tt xmlns="http://www.w3.org/ns/ttml"><body><div>${cues.join("")}</div></body></tt>`,
+            });
+            chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url: "https://site/1.ttml2", format: "ttml" });
+            await wait();
+        });
+
+        test("moves the subtitles to when the site shows them, and back when rewinding", async () => {
+            await showSiteSubtitle("Un", 10.1);
+            expect(getStart("Un")).toBe(10);
+            await showSiteSubtitle("Deuxtrois", 36);
+            expect(getStart("Deux")).toBeCloseTo(36);
+            expect(getStart("Un")).toBeCloseTo(26);
+            await showSiteSubtitle("Un", 10);
+            expect(getStart("Un")).toBeCloseTo(10);
+        });
+
+        test("doesn't rely on a line that is there twice", async () => {
+            await showSiteSubtitle("[rires]", 41);
+            expect(getStart("[rires]")).toBe(30);
+        });
+
+        test("hides our subtitles while the ad plays", async () => {
+            const isHidden = () => /text-track-container \{\s*opacity: 0/.test(document.head.textContent);
+            await showSiteSubtitle("Un", 11);
+            expect(isHidden()).toBe(false);
+            await showSiteSubtitle("", 21);
+            expect(isHidden()).toBe(true);
+            await showSiteSubtitle("Deux trois", 36);
+            expect(isHidden()).toBe(false);
+        });
+    });
+
+    test("moves the subtitles up while the controls are on the page", async () => {
+        await start("www.primevideo.com");
+        const getBottom = () => document.head.textContent.match(/translateY\(-(.*?)\)/)[1];
+        const button = document.createElement("button");
+        button.id = "atvwebplayersdk-play-pause-button";
+        document.body.append(button);
+        await wait();
+        expect(getBottom()).toBe("190px");
+        button.remove();
         await wait();
         expect(getBottom()).toBe("5%");
     });

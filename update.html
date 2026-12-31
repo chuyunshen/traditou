@@ -15,19 +15,19 @@
   <body>
     <h1 id="title">Traditou</h1>
     
-    <div class="wrapper" style="margin: 0 auto; display: block; width: 50%;"> 
+    <div class="window">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/difficult-words.jpg" alt="A subtitle with a translated difficult word">
+      <img class="window-popup" src="screenshots/popup.png" alt="The options of Traditou">
+    </div>
 
-      <div class="text-wrapper" id="faq">
+    <div class="wrapper"> 
+      <div class="text-wrapper">
         <h3 id="intro">What's new?</h3>
-        <p><b>Translate only the difficult words.</b> Choose your French level, and only the words above it are translated, right under the word.</p>
-        <img class="screenshot" src="screenshots/difficult-words.jpg" alt="A subtitle with a translated difficult word">
-        <p><b>Automatic translation.</b> You no longer need to translate the page yourself: on Chrome 138 and later, Traditou translates the subtitles automatically, into the language you choose.</p>
-        <p><b>TeleQuebec, Tou.tv, and TV5Plus work again,</b> also when you continue to the next episode. Subtitles stay above the video controls and off the edge of the screen.</p>
-        <p>Noovo is now part of Crave, which is not supported.</p>
-      </div>
-      <div class="text-wrapper" id="settings">
-        <h3>What would you like to see?</h3>
-        <p>You can translate everything, or only the words that are difficult for your level of French. Change this at any time by clicking the Traditou icon.</p>
+
+        <h4>Translate only the difficult words</h4>
+        <p>You know most of the words, just not all of them? Choose your French level, and only the words above it are translated, right under the word.</p>
+        <div class="card">
     <div class="radio-group-wrapper">
       <div class='radio-group'>
         <label class='radio-label'>
@@ -36,19 +36,18 @@
         </label>
         <label class='radio-label'>
             <input name="mode" type='radio' id='words-mode'>
-            <span class='inner-label'>Original + difficult words</span>
-            <span class="new-label">new</span>
+            <span class='inner-label'>Original + difficult words<span class="new-tag">new</span></span>
         </label>
         <div class="setting" id="level-setting">
           <label for="level">My French level</label>
           <select id="level">
-            <option>A1</option>
-            <option>A2</option>
-            <option selected>B1</option>
-            <option>B2</option>
-            <option>C1</option>
+            <option value="A1">A1: Absolute beginner</option>
+            <option value="A2">A2: Elementary</option>
+            <option value="B1" selected>B1: Intermediate</option>
+            <option value="B2">B2: Upper intermediate</option>
+            <option value="C1">C1: Advanced</option>
           </select>
-          <div id="level-help" class="setting-help">Translates words above your level</div>
+          <div id="level-help" class="setting-help"></div>
         </div>
         <label class='radio-label'>
             <input name="mode" type='radio' id='french-mode'>
@@ -64,12 +63,23 @@
         </label>
         <div class="setting" id="language-setting">
           <label for="language">Translate to</label>
-          <select id="language"></select>
-          <span class="new-label">new</span>
+          <span class="has-new"><select id="language"></select><span class="new-tag">new</span></span>
           <div class="setting-help">Still in French? Click the video page</div>
         </div>
       </div>
     </div>
+        </div>
+
+        <h4>Automatic translation, in your language</h4>
+        <p>You no longer need to translate the page yourself. On Chrome 138 and later, Traditou translates the subtitles automatically, into the language you choose.</p>
+        <div class="window small">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/spanish.jpg" alt="French subtitles translated to Spanish">
+    </div>
+
+        <h4>Prime Video, TeleQuebec, Tou.tv and TV5Plus work again</h4>
+        <p>Also when you continue to the next episode. Subtitles now stay above the video controls and off the edge of the screen.</p>
+        <div class="highlight">Noovo is now part of Crave, which is not supported.</div>
       </div>
     </div>
 

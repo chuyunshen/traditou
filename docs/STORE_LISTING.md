@@ -33,7 +33,7 @@ Subtitles are translated on your computer, and Traditou doesn't collect any data
 • Translate only the words above your French level
 • Automatic translation: no need to translate the page yourself
 • Choose the language to translate to
-• Tou.tv, TeleQuebec and TV5Plus work again, also in the next episode
+• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again, also in the next episode
 • Subtitles stay clear of the video controls and the edge of the screen
 
 ## Reasons for the permissions
@@ -44,4 +44,4 @@ Subtitles are translated on your computer, and Traditou doesn't collect any data
 
 ## Images
 
-Use the ones in `screenshots/`.
+Use the ones in `docs/store/`: four screenshots (1280 × 800) and the small promo tile (440 × 280).

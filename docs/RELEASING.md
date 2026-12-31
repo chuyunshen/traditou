@@ -4,7 +4,7 @@
 
 Run `npm test`. It covers the options, languages, difficult words, episode changes and subtitle position with a simulated player.
 
-Then check on Télé-Québec, Tou.tv and TV5+, because the sites change without notice:
+Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites change without notice:
 
 - [ ] Each option in the popup shows the right subtitles.
 - [ ] "Turn Traditou off" brings back the site's own subtitles.
@@ -14,6 +14,7 @@ Then check on Télé-Québec, Tou.tv and TV5+, because the sites change without 
 - [ ] Next episode: let an episode end, or use the player's next button. The new episode has translated subtitles, and none from the previous one. On TV5+, also close the player and open another episode.
 - [ ] Position: subtitles don't touch the bottom of the screen, and stay above the player's controls when these are visible.
 - [ ] Tou.tv: subtitles also work when the site's own are turned off.
+- [ ] Prime Video: English subtitles are left alone, and choosing French afterwards works. Subtitles are still at the right time after an ad.
 - [ ] With an ad blocker (uBlock Origin Lite).
 - [ ] In each browser: Chrome, Edge and Chromium.
 
@@ -24,7 +25,7 @@ Never click on ads while testing. Some shows have no subtitles, for example Myst
 - [ ] `version` in `manifest.json`
 - [ ] `update.html`: what is new
 - [ ] `info.html`: the instructions still match the extension
-- [ ] `screenshots/`: use shows with beautiful scenery, like L'Australie vue du ciel on Télé-Québec. Avoid player controls and cookie banners.
+- [ ] `screenshots/`: use shows with artistic scenery, like La vie au cœur de la forêt on Télé-Québec. Avoid player controls and cookie banners. The Web Store images are in `docs/store/`.
 - [ ] The text in [STORE_LISTING.md](STORE_LISTING.md)
 
 ## 3. Publish

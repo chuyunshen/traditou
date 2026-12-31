@@ -11,10 +11,15 @@ class FakeCueList extends Array {
 }
 
 class FakeTrack {
-    constructor(label, mode = "hidden") {
+    constructor(video, label) {
+        this.video = video;
         this.label = label;
-        this.mode = mode;
+        this.mode = "hidden";
         this.cues = new FakeCueList();
+    }
+    get activeCues() {
+        const { currentTime } = this.video;
+        return this.cues.filter(cue => cue.startTime <= currentTime && currentTime < cue.endTime);
     }
     addCue(cue) {
         this.cues.push(cue);
@@ -33,7 +38,7 @@ export function createVideo(src) {
         currentTime: { value: 0, writable: true },
     });
     video.addTextTrack = (kind, label) => {
-        tracks.push(new FakeTrack(label));
+        tracks.push(new FakeTrack(video, label));
         return tracks.at(-1);
     };
     return video;
@@ -43,7 +48,7 @@ export function createVideo(src) {
 export function setPlayerCaptions(video, cues) {
     let track = video.textTracks.find(track => track.label === "Français");
     if (!track) {
-        track = new FakeTrack("Français");
+        track = new FakeTrack(video, "Français");
         video.textTracks.unshift(track);
     }
     track.cues = FakeCueList.from(cues);

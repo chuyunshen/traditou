@@ -34,6 +34,12 @@ export function isThumbnailTrack(cues) {
     return cues.length > 0 && cues.every(cue => imageCue.test(cue.text.trim()));
 }
 
+// Chrome's own language detection
+export async function isFrench(cues) {
+    const { languages } = await chrome.i18n.detectLanguage(cues.map(cue => getLines(cue).join(" ")).join("\n"));
+    return languages[0]?.language === "fr";
+}
+
 export function flattenCues(cues) {
     return cues.map(cue => ({
         startTime: cue.startTime,

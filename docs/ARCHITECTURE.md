@@ -38,7 +38,8 @@ flowchart TD
 | `content/core/difficultWords.js` | Finds and translates the words above the user's level. |
 | `content/core/quebecWords.js` | Québec words: common ones to skip, others with a standard French equivalent. |
 | `content/core/subtitleTracks.js` | The text tracks on the video. |
-| `content/core/ttmlToVtt.js` | Converts Prime Video's subtitle format. |
+| `content/core/ttml.js` | Reads Prime Video's subtitle format. |
+| `content/core/originalSubtitles.js` | Keeps our subtitles in step with the site's own ones, for Prime Video. |
 | `languages.js` | Languages to translate to. Shared by the popup and the pages. |
 | `settings.js` | The options on the popup, the welcome page and the update page. |
 | `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js`. |
@@ -54,13 +55,13 @@ As of December 2026:
 | Télé-Québec | files | new `<video>` | Part of the video, but not counted in the subtitle times. The playlist has the real position of each file. |
 | Tou.tv | inside the video | same `<video>`, new source | |
 | TV5+ | many short files that each start from zero. The header (`X-TIMESTAMP-MAP`) has the real time. | new `<video>` | Separate `<video title="Advertisement">`, which is ignored. |
-| Prime Video | TTML files | not tested | not tested |
+| Prime Video | one TTML file per language, for the whole episode | same `<video>`, new source | Part of the video, and not counted in the subtitle times. Nothing says where they are, so we compare with the site's own subtitles, which are hidden but still on the page: when one appears and ours isn't due, all are moved. |
 
 When the source of the video changes, all subtitles are removed, and files of the previous episode that arrive late are ignored.
 
 ## Difficult words
 
-- **Level of a word.** Estimated from how common the word is in films and books ([Lexique 3.83](http://www.lexique.org), CC BY-SA 4.0). A learner of level B1 is expected to know the 3,500 most common words. We compared the limits with a graded word list, FLELex, which can't be included because its license is non-commercial.
+- **Level of a word.** Estimated from how common the word is in films and books ([Lexique 3.83](http://www.lexique.org), CC BY-SA 4.0). A learner of level B1 is expected to know the 3,500 most common words. An absolute beginner (A1) gets nearly every word. We compared the limits with a graded word list, FLELex, which can't be included because its license is non-commercial.
 - **Which words are translated.** Words above the user's level, and words that aren't in the list. Not names, very common Québec words, or words that look like their translation ("célébrer", "celebrate").
 - **Translation in context.** The whole subtitle is translated with the word in brackets, `Je veux un [avocat] dans ma salade`, and the translation is what is in the brackets: "avocado", not "lawyer". This gave better results than translating the word alone, and than tags or quotes.
 - **Showing it.** The words are WebVTT `<ruby>` text, which Chrome can show under the word.
@@ -71,6 +72,9 @@ When the source of the video changes, all subtitles are removed, and files of th
 - Don't hide the site's subtitles with `display: none`. Tou.tv measures them before showing them, so they would stay hidden after turning Traditou off.
 - Chrome only reports requests to servers listed in `host_permissions`.
 - Setting a text track to the mode it already has makes the subtitles flicker.
+- Chrome can keep drawing a subtitle that was removed while the source of the video changed. `clearCues` turns the track off and on to prevent it.
+- Prime Video has subtitles in several languages, and some French files say they are English. So the language is detected from the text, and subtitles that aren't French are left alone.
+- Prime Video removes its controls from the page when they fade out. On the other sites they get a class.
 
 ## Adding a site
 

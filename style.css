@@ -217,6 +217,11 @@ h4 {
     justify-content: space-between;
   }
 
+  #level {
+    width: 100%;
+    max-width: none;
+  }
+
   #language-setting {
     margin-top: 14px;
   }
@@ -246,19 +251,25 @@ h4 {
     text-align: center;
   }
 
-  .wrapper .setting, .wrapper .radio-label {
-    margin-left: 8px;
+  /* A tag on the upper right corner of a new option */
+  .has-new {
+    position: relative;
+    display: inline-block;
   }
 
-  /* To the right of an option */
-  .new-label {
+  .new-tag {
     position: absolute;
-    top: 3px;
-    left: calc(100% + 10px);
-    font-size: 15px;
-    font-style: italic;
-    line-height: 20px;
-    background: linear-gradient(transparent 60%, #e3ded6 60%);
+    z-index: 1;
+    top: -9px;
+    right: -14px;
+    padding: 0 7px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 18px;
+    color: white;
+    background-color: #AF7835;
+    border-radius: 5px;
+    pointer-events: none;
   }
 
   #popup-title {
@@ -308,17 +319,87 @@ body {
   text-decoration: none;
 }
 
-#main-image {
-    width: 800px; 
-    margin: 40px; 
-    margin-top: 70px;;
-    margin-bottom: 70px;;
-    border-radius: 5px; 
-    outline-style: solid; 
-    outline-width: 1px; 
-    outline-color: grey; 
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 22px 70px 4px rgba(0,0,0,0.56), 0 0 0 1px rgba(0, 0, 0, 0.0); 
-    filter: grayscale(20%)
+/* A screenshot in a browser window */
+.window {
+  position: relative;
+  width: 800px;
+  max-width: 90%;
+  margin: 70px auto;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 22px 70px 4px rgba(0, 0, 0, 0.45);
+}
+
+.window.small {
+  width: 620px;
+  max-width: 100%;
+  margin: 30px auto 70px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 40px 2px rgba(0, 0, 0, 0.35);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  background-color: #e9e6e1;
+}
+
+.window-bar i {
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background-color: #b9b4ab;
+}
+
+.window-bar span {
+  flex: 1;
+  max-width: 420px;
+  margin-left: 12px;
+  padding: 0 12px;
+  font-size: 15px;
+  line-height: 23px;
+  color: #555;
+  background-color: white;
+  border-radius: 12px;
+}
+
+.window-bar img {
+  width: 20px;
+  margin-left: auto;
+}
+
+.window > img {
+  display: block;
+  width: 100%;
+}
+
+/* The popup, open over the video */
+.window > .window-popup {
+  position: absolute;
+  top: 40px;
+  right: 14px;
+  width: 25%;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.options-gif {
+  display: block;
+  width: 620px;
+  max-width: 100%;
+  margin: 0 auto 60px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 40px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card {
+  width: fit-content;
+  margin: 30px auto 60px;
+  padding: 14px 60px 22px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 12px 40px 2px rgba(0, 0, 0, 0.25);
 }
 
 .text-wrapper {
@@ -390,25 +471,8 @@ white-space: normal;
     width: 50%;
 }
 
-#main-gif {
-  width: 1000px;
-}
-
-.screenshot {
-  width: 700px;
-  max-width: 100%;
-  margin: 10px 0 30px;
-  border-radius: 5px;
-}
-
 @media (max-width: 1000px){
   .wrapper{
     width: 70%;
-  }
-  #main-image {
-    width: 90%;
-  }
-  #main-gif{
-    width: 100%;
   }
 }

@@ -2,11 +2,12 @@
  * What Traditou needs to know about each streaming site, by hostname.
  *
  * originalSubtitlesSelector  the site's own subtitles, hidden while Traditou is on
- * controlBarSelector         element whose class changes when the player's controls show or hide
- * controlsHiddenClass        class it has while the controls are hidden
+ * controlBarSelector         an element of the player's controls
+ * controlsHiddenClass        class it has while the controls are hidden, if it stays on the page
  * controlsHeight             height of the controls in pixels, to keep the subtitles above them
  * hasRollingCaptions         cues repeat the previous lines (see RollingCueMerger)
  * hasEmbeddedCaptions        captions are inside the video, there are no subtitle files
+ * hasAdsInVideo              ads are part of the video, so subtitles after them have to be moved
  * timesRestartInEachFile     subtitles are cut into short files, see getTimeOffset
  */
 export const services = {
@@ -34,6 +35,9 @@ export const services = {
         timesRestartInEachFile: true,
     },
     "www.primevideo.com": {
-        originalSubtitlesSelector: ".atvwebplayersdk-captions-overlay",
+        originalSubtitlesSelector: ".atvwebplayersdk-captions-text",
+        controlBarSelector: "#atvwebplayersdk-play-pause-button", // only there while visible
+        controlsHeight: 190,
+        hasAdsInVideo: true,
     },
 };
