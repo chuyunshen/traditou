@@ -27,14 +27,22 @@ test("skips names", () => {
     expect(find("Bonjour Véronique! Ricardo est là")).toEqual([]);
 });
 
+test("translates words that are common but that courses teach later", () => {
+    expect(find("J'ai fait un cauchemar", "A2")).toEqual(["cauchemar"]);
+    expect(find("Avale, pis ferme ta gueule", "A2")).toEqual(["Avale", "pis", "gueule"]);
+    expect(find("Ferme ta gueule", "B1")).toEqual(["gueule"]);
+    expect(find("Ta chemise jaune et tes lunettes sont dans le camion", "A2")).toEqual([]);
+});
+
 test("skips common Québec words, but not the less common ones", () => {
     expect(find("Ma blonde a pris mon char, faque chus tanné de la chicane")).toEqual(expect.arrayContaining(["tanné", "chicane"]));
     expect(find("Ma blonde a pris mon char, mon chum est niaiseux, t'sais")).toEqual([]);
 });
 
-test("gives an absolute beginner the common Québec words too", () => {
+test("gives beginners the common Québec words too", () => {
     expect(find("Tsé, ma blonde a une poutine dans son char", "A1")).toEqual(["Tsé", "blonde", "dans", "son", "char"]);
-    expect(find("Tsé, ma blonde a une poutine dans son char", "A2")).toEqual([]);
+    expect(find("Tsé, ma blonde a une poutine dans son char", "A2")).toEqual(["Tsé", "blonde", "char"]);
+    expect(find("Tsé, ma blonde a une poutine dans son char", "B1")).toEqual([]);
 });
 
 test("ignores translations that look like the word", () => {
@@ -44,10 +52,18 @@ test("ignores translations that look like the word", () => {
     expect(isObvious("nappe", "tablecloth")).toBe(false);
 });
 
-test("an absolute beginner only misses translations that are the same word", () => {
-    expect(isObvious("vallée", "valley", "A2")).toBe(true);
+test("beginners only miss translations that are the same word", () => {
+    expect(isObvious("vallée", "valley", "B1")).toBe(true);
+    expect(isObvious("vallée", "valley", "A2")).toBe(false);
     expect(isObvious("vallée", "valley", "A1")).toBe(false);
     expect(isObvious("Train", "train", "A1")).toBe(true);
+});
+
+test("compares with the language that is translated to, not with English", () => {
+    expect(isObvious("compétition", "competition", "B1")).toBe(true);
+    for (const translation of ["比赛", "競技会", "경쟁", "منافسة", "соревнование", "yarışma"]) {
+        expect(isObvious("compétition", translation, "B1")).toBe(false);
+    }
 });
 
 describe("annotating", () => {

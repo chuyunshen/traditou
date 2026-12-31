@@ -1,13 +1,17 @@
 import { getFrenchEquivalent, isCommonInQuebec, isUntranslatable } from "./quebecWords";
 
 export const DEFAULT_LEVEL = "B1";
-const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+const LEVELS = ["A2", "B1", "B2", "C1"]; // The lines of data/wordLevels.txt. A1 gets nearly all words.
 // The only words that an absolute beginner (A1) doesn't need, besides those of one or two letters
 const ARTICLES = new Set(["les", "des", "une", "aux"]);
 
 // The apostrophes of these words don't separate two words
 const WORD = /aujourd['’]hui|quelqu['’]une?s?|t['’]sais|\p{L}+(?:-\p{L}+)*/giu;
 const SENTENCE_START = /(^|[.?!…:;"“”«»()[\]♪–-])\s*$/;
+
+// They get more words translated: also common Québec words, which courses don't teach, and words that
+// only look like their translation
+const isBeginner = level => level === "A1" || level === "A2";
 
 let wordLevels = null; // Map: word -> index in LEVELS
 
@@ -37,7 +41,7 @@ export function findDifficultWords(text, level, wordLevels) {
         const normalized = normalize(word);
         if (word.length < 3 || isUntranslatable(normalized)) return false;
         const isCommon = isCommonInQuebec(normalized);
-        if (isCommon && level !== "A1") return false;
+        if (isCommon && !isBeginner(level)) return false;
         const wordLevel = wordLevels.get(normalized);
         if (/^\p{Lu}/u.test(word)) {
             // Probably a name
@@ -66,13 +70,13 @@ export function findDifficultWords(text, level, wordLevels) {
     return words.filter(isDifficult);
 }
 
-// "célébrer" and "celebrate" are too similar for the translation to be of any help. For an absolute
-// beginner they have to be the same, like "train".
+// "célébrer" and "celebrate" are too similar for the translation to be of any help. For a beginner
+// they have to be the same, like "train". This depends on the language: nothing looks like Chinese.
 export function isObvious(word, translation, level) {
     const [a, b] = [word, translation].map(text =>
         normalize(text).normalize("NFD").replace(/\p{M}/gu, ""));
     if (a === b) return true;
-    if (level === "A1") return false;
+    if (isBeginner(level)) return false;
     let shared = 0;
     while (shared < a.length && a[shared] === b[shared]) shared++;
     return shared >= 4 && shared >= 0.6 * Math.min(a.length, b.length);

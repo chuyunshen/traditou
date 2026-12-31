@@ -60,4 +60,4 @@ To try it, open `chrome://extensions`, turn on Developer mode, select "Load unpa
 
 ### Credits
 
-Word frequencies are from [Lexique 3.83](http://www.lexique.org) by Boris New and Christophe Pallier, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `data/wordLevels.txt` is derived from it and has the same license.
+Word forms and frequencies are from [Lexique 3.83](http://www.lexique.org) by Boris New and Christophe Pallier, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `data/wordLevels.txt` is derived from it and has the same license.

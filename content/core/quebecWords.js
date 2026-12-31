@@ -2,11 +2,10 @@
  * Québec words, which French word lists don't have or only know with another meaning.
  */
 
-// Heard all the time, so only difficult for an absolute beginner (A1)
+// Heard all the time, so only difficult for a beginner (A1 or A2)
 const COMMON = [
     // [words, standard French equivalent that Chrome translates well]
     ["asteure astheure", "maintenant"],
-    ["ben", "bien"],
     ["blonde", "copine"],
     ["boutte", "bout"],
     ["cellulaire", "téléphone portable"],
@@ -14,7 +13,7 @@ const COMMON = [
     ["char", "voiture"],
     ["chars", "voitures"],
     ["chum", "copain"],
-    ["chums", "amis"],
+    ["chums", "ami"],
     ["correct correcte", "d'accord"],
     ["coudonc", "au fait"],
     ["crisse criss câlice câlisse esti estie osti ostie tabarnac tabarnak", "bon sang"],
@@ -50,8 +49,9 @@ const COMMON = [
 const COMMON_WORDS = new Map(COMMON.flatMap(([words, equivalent]) => words.split(" ").map(word => [word, equivalent])));
 
 // Never translated. "Déjeuner" is breakfast in Québec and lunch in France, "dîner" is lunch and
-// dinner, and the shows come from both. Chrome makes "Putin" of "poutine".
-const UNTRANSLATABLE = new Set(["déjeuner", "dîner", "poutine", "youhou"]);
+// dinner, and the shows come from both. Chrome makes "Putin" of "poutine", and
+// a water well of "ben" in Chinese.
+const UNTRANSLATABLE = new Set(["ben", "déjeuner", "dîner", "poutine", "youhou"]);
 
 // Less common ones, with a standard French equivalent that translates well. Leave out words that
 // mean something else in France ("gosses"), since the shows also come from there.

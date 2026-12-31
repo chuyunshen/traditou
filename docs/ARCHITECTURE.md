@@ -45,7 +45,7 @@ flowchart TD
 | `settings.js` | The options and their preview, on the popup, the welcome page and the update page. |
 | `example.js` | The example in the preview, translated to every language. |
 | `_locales/` | The name and summary in the Web Store, in English, French and Spanish. |
-| `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js`. |
+| `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js` from `scripts/taughtWords.txt`. |
 
 `npm run build` bundles `content/` into `dist/content_bundle.js` and `settings.js` into `dist/settings_bundle.js`, which is what the extension loads.
 
@@ -64,8 +64,8 @@ When the source of the video changes, all subtitles are removed, and files of th
 
 ## Difficult words
 
-- **Level of a word.** Estimated from how common the word is in films and books ([Lexique 3.83](http://www.lexique.org), CC BY-SA 4.0). A learner of level B1 is expected to know the 3,500 most common words. An absolute beginner (A1) gets nearly every word. We compared the limits with a graded word list, FLELex, which can't be included because its license is non-commercial.
-- **Which words are translated.** Words above the user's level, and words that aren't in the list. Not names, very common Québec words, or words that look like their translation ("célébrer", "celebrate"). At A1, the common Québec words are translated too, and only words that are the same in both languages are left out.
+- **Level of a word.** What French courses have usually taught by the end of A2, B1 and B2 is in `scripts/taughtWords.txt`. Edit it and run `scripts/buildWordLevels.js` if a word has the wrong level. When in doubt, choose the higher level: an extra translation is better than making someone feel bad about their level. How common a word is says little about this, since slang is common but not taught. Only C1 is estimated from it, with [Lexique 3.83](http://www.lexique.org) (CC BY-SA 4.0), which also has the forms of each word. An absolute beginner (A1) gets nearly every word. We compared the lists with a graded word list, FLELex, which can't be included because its license is non-commercial.
+- **Which words are translated.** Words above the user's level, and words that aren't in the list. Not names, very common Québec words, or words that look like their translation ("célébrer", "celebrate"). At A1 and A2, the common Québec words are translated too, and only words that are the same in both languages are left out. Words are compared with the language that is translated to, so nothing is left out for Chinese because it looks like English.
 - **Translation in context.** The whole subtitle is translated with the word in brackets, `Je veux un [avocat] dans ma salade`, and the translation is what is in the brackets: "avocado", not "lawyer". This gave better results than translating the word alone, and than tags or quotes.
 - **Showing it.** The words are WebVTT `<ruby>` text, which Chrome can show under the word.
 
