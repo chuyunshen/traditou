@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { jest } from "@jest/globals";
-import { annotateDifficultWords, findDifficultWords, isSimilar } from "../content/core/difficultWords";
+import { annotateDifficultWords, findDifficultWords, isObvious } from "../content/core/difficultWords";
 
 const file = readFileSync("data/wordLevels.txt", "utf8");
 const wordLevels = new Map(file.trim().split("\n").flatMap((line, level) => line.split(" ").map(word => [word, level])));
@@ -33,10 +33,16 @@ test("skips common Québec words, but not the less common ones", () => {
 });
 
 test("ignores translations that look like the word", () => {
-    expect(isSimilar("célébrer", "celebrate")).toBe(true);
-    expect(isSimilar("dirty", "Dirty")).toBe(true);
-    expect(isSimilar("avocat", "lawyer")).toBe(false);
-    expect(isSimilar("nappe", "tablecloth")).toBe(false);
+    expect(isObvious("célébrer", "celebrate")).toBe(true);
+    expect(isObvious("dirty", "Dirty")).toBe(true);
+    expect(isObvious("avocat", "lawyer")).toBe(false);
+    expect(isObvious("nappe", "tablecloth")).toBe(false);
+});
+
+test("an absolute beginner only misses translations that are the same word", () => {
+    expect(isObvious("vallée", "valley", "A2")).toBe(true);
+    expect(isObvious("vallée", "valley", "A1")).toBe(false);
+    expect(isObvious("Train", "train", "A1")).toBe(true);
 });
 
 describe("annotating", () => {

@@ -64,11 +64,13 @@ export function findDifficultWords(text, level, wordLevels) {
     return words.filter(isDifficult);
 }
 
-// "célébrer" and "celebrate" are too similar for the translation to be of any help
-export function isSimilar(word, translation) {
+// "célébrer" and "celebrate" are too similar for the translation to be of any help. For an absolute
+// beginner they have to be the same, like "train".
+export function isObvious(word, translation, level) {
     const [a, b] = [word, translation].map(text =>
         normalize(text).normalize("NFD").replace(/\p{M}/gu, ""));
     if (a === b) return true;
+    if (level === "A1") return false;
     let shared = 0;
     while (shared < a.length && a[shared] === b[shared]) shared++;
     return shared >= 4 && shared >= 0.6 * Math.min(a.length, b.length);
@@ -94,7 +96,7 @@ export async function annotateDifficultWords(text, level, translate) {
     for (const difficultWord of findDifficultWords(text, level, await loadWordLevels())) {
         const { word, start, end } = difficultWord;
         const translation = (await translateWord(difficultWord, text, translate)).trim();
-        if (!translation || isSimilar(word, translation)) continue;
+        if (!translation || isObvious(word, translation, level)) continue;
         annotated += `${text.slice(position, start)}<ruby><b><u>${word}</u></b><rt>${translation}</rt></ruby>`;
         position = end;
     }

@@ -64,7 +64,7 @@ When the source of the video changes, all subtitles are removed, and files of th
 ## Difficult words
 
 - **Level of a word.** Estimated from how common the word is in films and books ([Lexique 3.83](http://www.lexique.org), CC BY-SA 4.0). A learner of level B1 is expected to know the 3,500 most common words. An absolute beginner (A1) gets nearly every word. We compared the limits with a graded word list, FLELex, which can't be included because its license is non-commercial.
-- **Which words are translated.** Words above the user's level, and words that aren't in the list. Not names, very common Québec words, or words that look like their translation ("célébrer", "celebrate").
+- **Which words are translated.** Words above the user's level, and words that aren't in the list. Not names, very common Québec words, or words that look like their translation ("célébrer", "celebrate"). At A1, only words that are the same in both languages are left out.
 - **Translation in context.** The whole subtitle is translated with the word in brackets, `Je veux un [avocat] dans ma salade`, and the translation is what is in the brackets: "avocado", not "lawyer". This gave better results than translating the word alone, and than tags or quotes.
 - **Showing it.** The words are WebVTT `<ruby>` text, which Chrome can show under the word.
 
