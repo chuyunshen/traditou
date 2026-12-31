@@ -1,0 +1,95 @@
+import { flattenCues, getLines, getPlaylistOffsets, getTimeOffset, isThumbnailTrack, shiftCues } from "../content/core/cues";
+import { RollingCueMerger } from "../content/core/rollingCueMerger";
+
+const cue = (startTime, endTime, ...lines) => ({ startTime, endTime, text: lines.join("\n") });
+
+// From Télé-Québec
+const rollingCues = [
+    cue(1, 2.1, "<b>-C'est bien beau manger trois</b>"),
+    cue(2.1, 3.2, "<b>-C'est bien beau manger trois</b>", "<b>fois par jour, mais c'est encore</b>"),
+    cue(3.2, 4.3, "<b>-C'est bien beau manger trois</b>", "<b>fois par jour, mais c'est encore</b>", "<b>mieux quand on peut partager</b>"),
+    cue(4.3, 5.4, "<b>fois par jour, mais c'est encore</b>", "<b>mieux quand on peut partager</b>", "<b>ces moments avec des gens qu'on</b>"),
+    cue(5.4, 7, "<b>mieux quand on peut partager</b>", "<b>ces moments avec des gens qu'on</b>", "<b>aime.</b>"),
+];
+
+test("strips tags and extra spaces, and skips empty lines", () => {
+    expect(getLines(cue(0, 1, "<c.white.bg_black>puis ils  sont</c>", " ", "<b>toujours</b> forts")))
+        .toEqual(["puis ils sont", "toujours forts"]);
+});
+
+test("merges rolling cues without repeating lines", () => {
+    const merger = new RollingCueMerger();
+    expect(merger.add(rollingCues)).toEqual([
+        { startTime: 1, endTime: 4.3, text: "-C'est bien beau manger trois fois par jour, mais c'est encore mieux quand on peut partager" },
+    ]);
+    expect(merger.takeDue(0)).toEqual([]);
+    expect(merger.takeDue(3)).toEqual([
+        { startTime: 4.3, endTime: 7, text: "ces moments avec des gens qu'on aime." },
+    ]);
+    expect(merger.takeDue(3)).toEqual([]);
+});
+
+test("gives the same result when cues arrive one by one or more than once", () => {
+    const merger = new RollingCueMerger();
+    const oneByOne = rollingCues.flatMap((_, i) => merger.add(rollingCues.slice(0, i + 1)));
+    expect(oneByOne).toEqual(new RollingCueMerger().add(rollingCues));
+});
+
+test("keeps showing a subtitle that was shown before its last cue arrived", () => {
+    const merger = new RollingCueMerger();
+    merger.add([cue(1, 2, "Bonjour", "tout le monde")]);
+    merger.takeDue(1);
+    expect(merger.add([cue(2, 3, "Bonjour", "tout le monde")]))
+        .toEqual([{ startTime: 2, endTime: 3, text: "Bonjour tout le monde" }]);
+    expect(merger.add([cue(3, 4, " ")])).toEqual([]);
+});
+
+test("does not merge across a skip in the video", () => {
+    const merger = new RollingCueMerger();
+    merger.add([cue(1, 2, "Bonjour")]);
+    expect(merger.add([cue(400, 401, "Au revoir")])).toEqual([{ startTime: 1, endTime: 2, text: "Bonjour" }]);
+});
+
+test("places cues from files that start from zero, and joins cues cut between files", () => {
+    const vtt = "WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:368640\n";
+    expect(getTimeOffset(vtt)).toBeCloseTo(4.096);
+    expect(getTimeOffset("WEBVTT\n")).toBe(0);
+    const merger = new RollingCueMerger();
+    merger.add([cue(2.5, 4.096, "-L.Luyat: 13 candidats,", "une aventure hors norme.")]);
+    merger.add(shiftCues([
+        cue(0, 2.5, "-L.Luyat: 13 candidats,", "une aventure hors norme."),
+        cue(2.5, 4.096, "À 2500 m d'altitude,", "dans le froid, dans la neige,"),
+    ], getTimeOffset(vtt)));
+    const [subtitle] = merger.add([
+        cue(8.192, 10.7, "À 2500 m d'altitude,", "dans le froid, dans la neige,"),
+        cue(10.7, 12, "dans l'inconnu,"),
+    ]);
+    expect(subtitle.startTime).toBe(2.5);
+    expect(subtitle.endTime).toBe(10.7);
+    expect(subtitle.text).toBe("-L.Luyat: 13 candidats, une aventure hors norme. À 2500 m d'altitude, dans le froid, dans la neige,");
+});
+
+test("puts other cues on one line", () => {
+    expect(flattenCues([cue(1, 2, "<i>Bonjour</i>", "tout le monde")]))
+        .toEqual([{ startTime: 1, endTime: 2, text: "Bonjour tout le monde" }]);
+});
+
+test("recognizes seek bar thumbnails", () => {
+    expect(isThumbnailTrack([cue(0, 5, "https://example.com/image/1")])).toBe(true);
+    expect(isThumbnailTrack([cue(0, 5, "sprite.jpg#xywh=0,0,160,90")])).toBe(true);
+    expect(isThumbnailTrack(rollingCues)).toBe(false);
+    expect(isThumbnailTrack([])).toBe(false);
+});
+
+test("finds how far ads push back each subtitle file", () => {
+    const base = "https://example.com/15af7477";
+    const playlist = [
+        "#EXTM3U", "#EXTINF:15.048,", `${base}/0/0/0/segment0.vtt?token=a`,
+        "#EXT-X-DISCONTINUITY", "#EXTINF:30.000,", `${base}/0/30000/0/segment1.vtt?token=b`,
+        "#EXT-X-DISCONTINUITY", "#EXTINF:20.000,", `${base}/0/0/0/segment2.vtt?token=c`,
+        "#EXT-X-DISCONTINUITY", "#EXTINF:30.000,", `${base}/30000/60000/0/segment3.vtt?token=d`,
+    ].join("\n");
+    const offsets = getPlaylistOffsets(playlist);
+    expect(offsets.get(`${base}/0/30000/0/segment1.vtt`)).toBeCloseTo(15.048);
+    expect(offsets.get(`${base}/30000/60000/0/segment3.vtt`)).toBeCloseTo(35.048);
+});

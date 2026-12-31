@@ -3,7 +3,7 @@
     "manifest_version": 3,
   
     "name": "Traditou: Dual Subtitles for Prime & More",
-    "description": "Provides auto-translated dual subtitles on streaming websites: PrimeVideo, crave.ca, TeleQuebec.tv, Tou.tv, and TV5Plus.ca.",
+    "description": "Provides auto-translated dual subtitles on streaming websites: PrimeVideo, TeleQuebec.tv, Tou.tv, and TV5Plus.ca.",
     "version": "1.3.0",
     "icons": {
       "128":"icons/icon128.png",
@@ -20,54 +20,29 @@
     "permissions": [
         "storage",
         "tabs",
-        "webRequest",
-        "declarativeNetRequest",
-        "declarativeNetRequestFeedback",
-        "declarativeNetRequestWithHostAccess"
+        "webRequest"
       ],
     "host_permissions": [
         "https://*.telequebec.tv/*",
         "https://*.brightcovecdn.com/*",
-        "http://*.crave.ca/*",
-        "http://crave.ca/*",
-        "https://*.9c9media.com/*",
+        "https://*.boltdns.net/*",
         "https://*.tou.tv/*",
         "https://*.akamaized.net/*",
         "https://*.primevideo.com/*",
         "https://*.pv-cdn.net/*",
         "https://*.tv5plus.ca/*",
+        "https://*.uplynk.com/*",
         "https://*.llnw.net/*"
     ],
     "content_scripts":[
       {
-        "matches":["https://crave.ca/*"],
-        "js":["dist/crave_bundle.js"]
-      },
-      {
-        "matches":["https://ici.tou.tv/*"],
-        "js":["dist/toutv_bundle.js"]
-      },
-      {
-        "matches":["https://telequebec.tv/*"],
-        "js":["dist/telequebec_bundle.js"]
-      },
-      {
-        "matches":["https://www.primevideo.com/*"],
-        "js":["dist/prime_bundle.js"]
-      },
-      {
-        "matches":["https://www.tv5plus.ca/*"],
-        "js":["dist/tv5_bundle.js"]
-      }
-    ],
-    "web_accessible_resources": [
-      {
-        "resources": [ "content/utils.js" ],
-        "matches": [ "https://*/*" ]
-      },
-      {
-        "resources": [ "fonts/Maler.ttf" ],
-        "matches": [ "https://*/*" ]
+        "matches":[
+          "https://telequebec.tv/*",
+          "https://ici.tou.tv/*",
+          "https://www.primevideo.com/*",
+          "https://www.tv5plus.ca/*"
+        ],
+        "js":["dist/content_bundle.js"]
       }
     ],
     "action": {

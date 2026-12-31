@@ -1,406 +1,246 @@
-import {createWrapper, getWrapper, createTranslateElements, addRule, parseVttCues, 
-    addEnglishToOriginalCues, getSavedMode, changeSubtitleFontSize, styleVideoCues, 
-    adjustSubtitlePosition, toggleTextTracks, refreshCues, refreshTextTracks, hardResetCustomTextTracks} from "./utils";
+import { flattenCues, getPlaylistOffsets, getTimeOffset, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
+import { log } from "./logger";
+import { RollingCueMerger } from "./rollingCueMerger";
+import { addTracks, clearCues, getPlayerCues, isTrackShowing, moveCues, setCue, showTrack } from "./subtitleTracks";
+import { SubtitleTranslator } from "./translator";
+import { convertTTMLtoVTT } from "./ttmlToVtt";
+
+const DEFAULT_MODE = "dual-mode";
+const READ_CAPTIONS_INTERVAL_MS = 500;
 
 /**
- * VideoPlayerAdapter: Base class for handling subtitle injection across different streaming platforms
- * Uses dependency injection to support multiple video player implementations with minimal code duplication
+ * Adds translated subtitles to a streaming site's video player. What differs between sites is in
+ * their config, see services.js.
+ *
+ * Subtitles come from the site's subtitle files or from the player's own caption track. Each one
+ * is put in a hidden <span>, where the built-in translator or Google Translate translates it. The
+ * result is then copied to the text tracks Traditou adds to the video.
  */
 export class VideoPlayerAdapter {
     constructor(config) {
-        // Service configuration - override in subclasses or pass via config
-        this.config = {
-            serviceName: "unknown",
-            // Selectors for finding elements
-            videoSelector: "video",
-            moveSubtitlesUpBy: -6,
-            refreshCuesForNewEpisodes: false,
-            originalSubtitlesClassName: null,
-            originalSubtitleIdToHide: null,
-            controlBarSelector: null,
-            wrapperParentSelector: null,
-            // Class names for UI states
-            userActiveClassName: null,
-            userInactiveClassName: null,
-            // Functions for cue processing
-            processCues: (cues) => cues,
-            // Observer configuration
-            videoReadyObserverConfig: { childList: true, subtree: true, characterData: true },
-            subtitlePositionObserverConfig: { attributes: true },
-            ...config
-        };
-
-        // State
+        this.config = config;
+        this.mode = DEFAULT_MODE;
         this.video = null;
-        this.cueDict = {};
-        this.processedCueIds = [];
-        this.cueIdCount = 0;
-        this.mode = null;
+        this.videoSrc = "";
+        this.nextCueId = 0;
+        this.pendingCues = new Map(); // span -> cue, for cues that aren't translated yet
         this.fetchedUrls = new Set();
-        this.subtitleMovedUp = null;
-        this.modified = false;
-        this.resizeObserverRegistered = false;
-        this.subtitlePositionObserverRegistered = false;
-        this.textTrackProtectionSetup = false;
+        this.lastFile = Promise.resolve();
+        this.playlistOffsets = new Map();
+        this.merger = new RollingCueMerger();
+        this.cueLine = "auto";
+        this.fontSize = null;
 
-        this.wrapper = createWrapper(document);
-        this.originalSubtitles = null;
+        this.wrapper = document.createElement("div");
+        this.wrapper.id = "invisible-translate-wrapper";
+        this.wrapper.style.cssText = "position: relative; z-index: 100; opacity: 0;";
+        this.styleElement = document.createElement("style");
 
-        // Observers
-        this.videoReadyObserver = null;
-        this.translationObserver = null;
-        this.originalSubtitleObserver = null;
-        this.subtitlePositionObserver = null;
-        this.textTrackObserver = null;
+        this.translator = new SubtitleTranslator(() => this.video?.currentTime ?? 0);
+        this.resizeObserver = new ResizeObserver(() => this.updateFontSize());
+        this.controlBarObserver = new MutationObserver(() => this.onControlBarChange());
+        this.controlBar = null;
     }
 
-    /**
-     * Initialize the adapter - set up all observers and message listeners
-     */
     async initialize() {
-        this.mode = await getSavedMode();
-        styleVideoCues();
-        this.applySubtitleVisibilityRule();
-        this.setupWrapper();
-        this.setupMessageListener();
-        this.setupVideoReadyObserver();
+        this.mode = (await chrome.storage.local.get("mode")).mode ?? DEFAULT_MODE;
+        document.head.append(this.styleElement);
+        document.body.append(this.wrapper);
+        this.updateStyles();
+
+        chrome.runtime.onMessage.addListener(message => this.onMessage(message));
+        new MutationObserver(() => this.updateTracks())
+            .observe(this.wrapper, { characterData: true, subtree: true, childList: true });
+        new MutationObserver(() => this.onPageChange())
+            .observe(document.documentElement, { childList: true, subtree: true });
+
+        this.onPageChange();
+        this.translator.initialize();
+        if (this.config.hasRollingCaptions) {
+            setInterval(() => this.readRollingCaptions(), READ_CAPTIONS_INTERVAL_MS);
+        }
     }
 
-    applySubtitleVisibilityRule() {
-        if (!this.config.originalSubtitlesClassName) return;
-        let styleEl = document.getElementById("traditou-subtitle-visibility");
-        if (!styleEl) {
-            styleEl = document.createElement("style");
-            styleEl.id = "traditou-subtitle-visibility";
-            document.head.appendChild(styleEl);
-        }
-        if (this.mode !== "off") {
-            styleEl.textContent = `.${this.config.originalSubtitlesClassName} { display: none !important; }`;
-        } else {
-            styleEl.textContent = "";
-        }
-    }
+    // ---------------------------------------------------------------- Video
 
     /**
-     * Set up the invisible translation wrapper
+     * Some players insert a new <video> for the next episode, so use the last one. Skip the ones
+     * Google's ad player adds, so that the episode keeps its subtitles during an ad.
      */
-    setupWrapper() {
-        console.log("Setting up translation wrapper");
-        document.body.appendChild(this.wrapper);
-        this.translationObserver = new MutationObserver((mutations, observer) => 
-            this.onTranslationMutation(mutations, observer)
-        );
-        this.translationObserver.observe(this.wrapper, {
-            characterData: true,
-            subtree: true,
-            childList: true,
-            attributes: true
-        });
+    findVideo() {
+        return [...document.querySelectorAll("video:not([title='Advertisement'])")].at(-1) ?? null;
     }
 
-    /**
-     * Set up the video ready observer that detects when the video player is loaded
-     */
-    setupVideoReadyObserver() {
-        this.videoReadyObserver = new MutationObserver((mutations, observer) => 
-            this.onVideoReady(mutations, observer)
-        );
-        this.videoReadyObserver.observe(document.documentElement, this.config.videoReadyObserverConfig);
-    }
-
-    /**
-     * Get the last video. For toutv, when playing the next video, the page just inserts
-     * a new video with the same id.
-     */
-    getVideo() {
-        const videos = document.querySelectorAll(this.config.videoSelector);
-        return videos.length > 0 ? videos[videos.length - 1] : null;
-    }
-
-    /**
-     * Called when DOM mutations indicate the video player is ready
-     */
-    onVideoReady(mutations, observer) {
-        console.log("running onVideoReady")
-        const currentVideo = this.getVideo();
-        if (!currentVideo) return;
-
-
-        if (this.video !== currentVideo || (this.video && this.video.currentSrc !== currentVideo.currentSrc)) {
-            console.log("🔄 New video detected! Resetting track injection pipeline.");
-            
-            // 1. Update our tracking reference
-            this.video = currentVideo;
-
-            // 2. Reset the lifecycle guard flags for this element context
-            this.resizeObserverRegistered = false;
-            this.subtitlePositionObserverRegistered = false;
-            this.textTrackProtectionSetup = false;
-
-            // 3. Clear data dictionaries if config calls for an episode refresh
-            if (this.config.refreshCuesForNewEpisodes) {
-                this.cueDict = {};
-                this.processedCueIds = [];
-                this.cueIdCount = 0;
-                if (document.getElementById("invisible-translate-wrapper")) {
-                    document.getElementById("invisible-translate-wrapper").replaceChildren();
-                }
-            }
-        }
-
-        this.prepareContainer(mutations, observer);
-    }
-
-
-    /**
-     * Prepare the video player container - set up secondary observers
-     */
-    prepareContainer(mutations, observer) {
-        console.log("Preparing container")
-        if (!this.resizeObserverRegistered) {
-            console.log("Setting up resize observer");
-            this.setupResizeObserver();
-        }
-
-        if (!this.subtitlePositionObserverRegistered) {
-            console.log("Setting up subtitle position observer");
-            this.setupSubtitlePositionObserver();
-        }
-
-        if (!this.textTrackProtectionSetup) {
-            console.log("Setting up text track protection");
-            this.setupTextTrackProtection();
-        }
-    }
-
-    setupTextTrackProtection() {
-        const video = this.getVideo();
+    onPageChange() {
+        const video = this.findVideo();
         if (!video) return;
-        this.textTrackProtectionSetup = true;
 
+        if (video !== this.video) this.setUpVideo(video);
+        if (video.currentSrc && video.currentSrc !== this.videoSrc) {
+            if (this.videoSrc) this.removeAllCues();
+            this.videoSrc = video.currentSrc;
+        }
+
+        const controlBar = document.querySelector(this.config.controlBarSelector);
+        if (controlBar && controlBar !== this.controlBar) {
+            this.controlBar = controlBar;
+            this.controlBarObserver.disconnect();
+            this.controlBarObserver.observe(controlBar, { attributes: true, attributeFilter: ["class"] });
+        }
+    }
+
+    setUpVideo(video) {
+        log.info("New video", video);
+        this.video = video;
+        this.resizeObserver.disconnect();
+        this.resizeObserver.observe(video);
+        // Players sometimes switch our track off, e.g. when their own subtitles are turned on
         video.textTracks.addEventListener("change", () => {
-            if (this.mode === "off") return;
-            for (const track of video.textTracks) {
-                if (track.label === this.mode && track.mode !== "showing") {
-                    toggleTextTracks(this.mode, video, this.getOriginalSubtitles());
-                    return;
-                }
-            }
+            if (this.mode !== "off" && !isTrackShowing(video, this.mode)) showTrack(video, this.mode);
         });
     }
 
-    /**
-     * Set up resize observer to adjust subtitle font size
-     */
-    setupResizeObserver() {
-        const video = this.getVideo();
-        if (video) {
-            const resizeObserver = new ResizeObserver(() => changeSubtitleFontSize(video));
-            resizeObserver.observe(video);
-            this.resizeObserverRegistered = true;
+    // Move the subtitles up while the player's controls are visible
+    onControlBarChange() {
+        const { classList } = this.controlBar;
+        if (classList.contains(this.config.controlsShownClass)) {
+            this.setCueLine(this.config.lineAboveControls);
+        } else if (classList.contains(this.config.controlsHiddenClass) && !this.video.paused) {
+            this.setCueLine("auto");
         }
     }
 
-    /**
-     * Set up subtitle position observer
-     */
-    setupSubtitlePositionObserver() {
-        const controlBar = this.getControlBar();
-        if (controlBar) {
-            this.subtitlePositionObserver = new MutationObserver((mutations, observer) =>
-                this.onSubtitlePositionMutation(mutations, observer)
-            );
-            this.subtitlePositionObserver.observe(
-                controlBar,
-                this.config.subtitlePositionObserverConfig
-            );
-            this.subtitlePositionObserverRegistered = true;
+    setCueLine(line) {
+        if (line === this.cueLine) return;
+        this.cueLine = line;
+        moveCues(this.video, line);
+    }
+
+    // ---------------------------------------------------------------- Messages
+
+    onMessage(message) {
+        if (message.type === "mode") {
+            this.setMode(message.mode);
+        } else if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
+            this.fetchSubtitles(message);
         }
     }
 
-    /**
-     * Get the control bar element - override in subclasses if needed
-     */
-    getControlBar() {
-        if (this.config.controlBarSelector) {
-            return document.querySelector(this.config.controlBarSelector);
-        }
-
-        // Fallback: try to find by active/inactive class names
-        if (this.config.userActiveClassName) {
-            return document.querySelector(`.${this.config.userActiveClassName}`);
-        }
-
-        return null;
-    }
-
-    /**
-     * Handle subtitle position mutations (user active/inactive)
-     */
-    onSubtitlePositionMutation(mutations, observer) {
-        if (mutations.length === 0) return;
-
-        const mutation = mutations[mutations.length - 1];
-        const className = mutation.target.className || "";
-
-        const isUserActive = this.config.userActiveClassName && className.includes(this.config.userActiveClassName);
-        const isUserInactive = this.config.userInactiveClassName && className.includes(this.config.userInactiveClassName);
-
-        const video = this.getVideo();
-        if (!video) return;
-        if (isUserActive && (this.subtitleMovedUp === null || !this.subtitleMovedUp)) {
-            this.subtitleMovedUp = true;
-            adjustSubtitlePosition(video, this.config.moveSubtitlesUpBy);
-        } else if (isUserInactive && (this.subtitleMovedUp === null || this.subtitleMovedUp)) {
-            if (!video.paused) {
-                this.subtitleMovedUp = false;
-                adjustSubtitlePosition(video, "auto");
-            }
-        }
-    }
-
-    /**
-     * Set up chrome message listener
-     */
-    setupMessageListener() {
-        console.log("Setting up message listener for subtitle fetching");
-        chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
-          
-          // Fetch directly using the website's native context privileges
-          fetch(message.url)
-            .then(response => {
-              if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-              return response.text();
-            })
-            .then(textPayload => {
-              // Reconstruct the message object your parser expects
-              const parserPayload = {
-                type: "subtitles",
-                url: message.url
-              };
-      
-              if (message.format === "ttml") {
-                parserPayload["original_ttml"] = textPayload;
-              } else {
-                parserPayload["original_vtt"] = textPayload;
-              }
-      
-              // Direct this payload into your original processing loop
-              // (Replace handleSubtitlesReceived with your project's main subtitle function)
-              this.onMessage(parserPayload, sender, sendResponse);
-            })
-            .catch(err => console.error("Page-level subtitle fetch failed:", err));
-        }
-      });
-    }
-
-    /**
-     * Handle messages from background script
-     */
-    async onMessage(response, sender, sendResponse) {
-        console.log("Received message in content script:", response);
-        if (response.type === "mode") {
-            this.onModeChange(response.mode);
-        } else if (response.type === "subtitles") {
-            await this.onSubtitlesReceived(response);
-        }
-    }
-
-    /**
-     * Handle mode change (dual, english, french, off)
-     */
-    onModeChange(mode) {
+    setMode(mode) {
         this.mode = mode;
-        this.applySubtitleVisibilityRule();
-        const video = this.getVideo();
-        this.originalSubtitles = this.getOriginalSubtitles();
-        toggleTextTracks(mode, video, this.originalSubtitles);
+        this.updateStyles();
+        if (this.video) showTrack(this.video, mode);
     }
 
-    /**
-     * Handle newly received subtitles
-     */
-    async onSubtitlesReceived(response) {
-        const { url, original_vtt } = response;
-
-        // Avoid processing duplicate VTT files
-        if (this.fetchedUrls.has(url)) {
-            return;
-        }
+    fetchSubtitles({ url, format }) {
+        // Our own request is reported by the background script too, so remember the URL before
+        // making it. Otherwise this would loop forever.
+        if (this.fetchedUrls.has(url)) return;
+        this.onPageChange(); // clears the previous episode, if this file is for a new one
         this.fetchedUrls.add(url);
 
-        console.log(`Received subtitles for URL: ${url}`);
-        // Parse and process cues
-        let frenchCues = await parseVttCues(original_vtt);
-        console.log("Parsed french cues from VTT:")
-        console.log(frenchCues)
-        const processedCues = this.config.processCues(frenchCues, this.cueIdCount);
-        console.log("Processed cues after service-specific processing:")
-        console.log(processedCues)
-        if (Array.isArray(processedCues) && processedCues.length === 2 && Array.isArray(processedCues[0])) {
-            [frenchCues, this.cueIdCount] = processedCues;
-            for (const cue of frenchCues) {
-                if (this.processedCueIds.includes(cue.id)) continue;
-                if (!this.cueDict.hasOwnProperty(cue.id)) {
-                    cue.isElementCreated = false;
-                    this.cueDict[cue.id] = cue;
+        // Captions roll on from one file to the next, so add the files in order
+        const { videoSrc, lastFile } = this;
+        const file = this.fetchText(url);
+        this.lastFile = (async () => {
+            await lastFile;
+            try {
+                const text = await file;
+                if (format === "playlist") {
+                    this.playlistOffsets = getPlaylistOffsets(text);
+                    return;
                 }
+                const cues = await this.parseCues(url, format, text);
+                if (videoSrc !== this.videoSrc) return; // another episode has started
+                this.addCues(this.config.hasRollingCaptions ? this.merger.add(cues) : flattenCues(cues));
+            } catch (error) {
+                log.error("Could not load subtitles:", url, error);
             }
-        } else {
-            frenchCues = processedCues;
-        }
-
-        if (this.config.refreshCuesForNewEpisodes) {
-            refreshCues(frenchCues, this.processedCueIds, this.cueDict);
-        }
-        await createTranslateElements(frenchCues, this.wrapper);
+        })();
     }
 
-    /**
-     * Get original subtitles element
-     */
-    getOriginalSubtitles() {
-        if (this.config.originalSubtitlesClassName) {
-            return document.getElementsByClassName(this.config.originalSubtitlesClassName)[0] || null;
-        } 
-        return null;
+    async fetchText(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+        return response.text();
     }
 
-    /**
-     * Handle translation mutations - when Google Translate updates the hidden divs
-     */
-    async onTranslationMutation(mutations, observer) {
-        const video = this.getVideo();
-
-        [this.cueDict, this.processedCueIds] = addEnglishToOriginalCues(
-            this.config.serviceName,
-            this.cueDict,
-            this.processedCueIds,
-            video,
-            this.subtitleMovedUp,
-            this.config.moveSubtitlesUpBy
-        );
-        console.log("cueDict after adding English cues")
-        console.log(this.cueDict)
-        console.log("processedCueIds after adding English cues")
-        console.log(this.processedCueIds)
-
-        this.originalSubtitles = this.getOriginalSubtitles();
+    async parseCues(url, format, text) {
+        const cues = await parseVtt(format === "ttml" ? convertTTMLtoVTT(text) : text);
+        log.info(`${cues.length} cues in ${url}`);
+        if (isThumbnailTrack(cues)) return [];
+        const offset = this.config.timesRestartInEachFile
+            ? getTimeOffset(text)
+            : this.playlistOffsets.get(url.split("?")[0]) ?? 0;
+        return shiftCues(cues, offset);
     }
 
-    /**
-     * Modify video player to allow right-click
-     */
-    modifyVideoPlayer() {
-        if (this.modified) return;
+    readRollingCaptions() {
+        if (!this.video) return;
+        this.onPageChange();
+        if (this.config.hasEmbeddedCaptions) this.addCues(this.merger.add(getPlayerCues(this.video)));
+        this.addCues(this.merger.takeDue(this.video.currentTime));
+    }
 
-        const elements = document.getElementsByTagName("*");
-        for (let i = 0; i < elements.length; ++i) {
-            elements[i].addEventListener('contextmenu', (e) => e.stopPropagation(), true);
-            elements[i].oncontextmenu = null;
+    // ---------------------------------------------------------------- Subtitles
+
+    addCues(cues) {
+        if (cues.length === 0) return;
+        if (!this.wrapper.isConnected) document.body.append(this.wrapper);
+
+        const newCues = new Map();
+        for (const cue of cues) {
+            cue.id = String(this.nextCueId++);
+            const span = document.createElement("span");
+            span.style.cssText = "position: absolute; width: 0; height: 0; overflow: hidden; font-size: 0;";
+            span.translate = true;
+            span.textContent = cue.text;
+            this.wrapper.append(span);
+            newCues.set(span, cue);
+            this.pendingCues.set(span, cue);
         }
+        this.translator.add(newCues);
+    }
 
-        this.modified = true;
+    // Runs when spans are added or translated
+    updateTracks() {
+        if (!this.video) return;
+        addTracks(this.video, this.mode);
+        for (const [span, cue] of this.pendingCues) {
+            const text = span.textContent.trim();
+            const english = text === cue.text ? null : text;
+            setCue(this.video, cue, english, this.cueLine);
+            if (english) this.pendingCues.delete(span);
+        }
+    }
+
+    removeAllCues() {
+        this.pendingCues.clear();
+        this.fetchedUrls.clear();
+        this.merger = new RollingCueMerger();
+        this.wrapper.replaceChildren();
+        clearCues(this.video);
+    }
+
+    // ---------------------------------------------------------------- Styles
+
+    updateFontSize() {
+        const fontSize = Math.floor(this.video.parentElement?.offsetWidth * 0.02);
+        if (!fontSize || fontSize === this.fontSize) return;
+        this.fontSize = fontSize;
+        this.updateStyles();
+    }
+
+    updateStyles() {
+        // Apple devices ignore the background, it's set in their accessibility settings
+        this.styleElement.textContent = `
+            video::cue {
+                background: transparent;
+                color: white;
+                font-weight: bold;
+                ${this.fontSize ? `font-size: ${this.fontSize}px;` : ""}
+            }
+            ${this.mode === "off" ? "" : `${this.config.originalSubtitlesSelector} { display: none !important; }`}
+        `;
     }
 }

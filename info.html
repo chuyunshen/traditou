@@ -25,7 +25,7 @@
       <div class="text-wrapper" id="faq">
         <h3 id="intro">Introduction</h3>
         <p>Traditou intercepts the original subtitle files sent from the website servers, 
-          parses them and displays the original subtitles along with translated subtitles on the bottom, with Google translate.</p>
+          parses them and displays the original subtitles along with translated subtitles on the bottom.</p>
       </div>
       
       <div class="text-wrapper" id="why">
@@ -33,9 +33,8 @@
         <p>This extension can be used with the a number of streaming websites: 
           <a href="https://primevideo.com" target="_blank">Prime Video</a>, 
           <a href="https://ici.tou.tv/" target="_blank">Tou.tv</a>, 
-          <a href="https://noovo.ca" target="_blank">Noovo.ca</a>, 
-          <a href="https://video.telequebec.tv/" target="_blank">TeleQuebec</a>, 
-          and <a href="https://www.tv5unis.ca/" target="_blank">TV5Unis</a>, 
+          <a href="https://telequebec.tv/" target="_blank">TeleQuebec</a>, 
+          and <a href="https://www.tv5plus.ca/" target="_blank">TV5Plus</a>, 
           with the goal of language learning in mind.</p>
         <p>Traditou not only matches words closely, it also transforms TV-style rolling captions 
           (which are visually difficult to follow) into more readable streaming service style subtitles.</p> 
@@ -54,9 +53,10 @@
         <div>First steps to displaying auto-translated subtitles: </div>
         <ol>
           <li>Ensure the video's built-in subtitles are enabled (so subtitle files are sent from the video servers).</li>
-          <li>Right click to select "Translate to ..." or use Chrome's built-in Google translate icon on the top right to translate the page to your desired language.</li>
+          <li>Play the video. Subtitles are translated automatically into your browser's preferred language. The first time, Chrome downloads a small language model, so it can take a moment.</li>
+          <li>To use another language, or if your browser is older than Chrome 138, right click and select "Translate to ..." to translate the page with Google Translate instead.</li>
         </ol>
-          <div class="highlight">Note: for Telequebec and Tou.tv, to translate the page, right click on the bottom video progress bar.</div>
+          <div class="highlight">Note: for Telequebec, to translate the page with Google Translate, right click on the bottom video progress bar.</div>
           <div class="image-wrapper">
             <img src="https://imgur.com/ucz6R2l.png" style="height: 400px">
             <img src="https://imgur.com/Ns0PB0O.png" style="height: 400px">
@@ -68,13 +68,13 @@
         </div>
         
         <h4>Display only translated subtitles</h4> 
-        <p>Toggle Traditou's subtitle mode to "Translated subtitles", and also still leave Google's auto-translation enabled.</p>
+        <p>Toggle Traditou's subtitle mode to "Translated subtitles".</p>
         <div class="image-wrapper">
           <img src="https://imgur.com/Z0smLyt.png" style="height: 300px">
         </div>
 
         <h4>Display only original subtitles</h4> 
-        <p>Toggle Traditou's subtitle mode to "Original subtitles". Now it doesn't matter if Google's auto-translation is enabled or not.</p>
+        <p>Toggle Traditou's subtitle mode to "Original subtitles".</p>
         <div class="image-wrapper">
           <img src="https://imgur.com/Z0smLyt.png" style="height: 300px">
         </div>
@@ -97,13 +97,14 @@
         <ol>
           <li>
             <p class="question">Subtitles are not showing up. What's wrong?</p>
-            <p class="answer">Sometimes Google translate is slow to react. Try translating the page to English after the video is loaded on screen. Sometimes Google translate thinks that there are too much to translate so it ignores big chunks of them. This is particularly true for videos with a lot of dialogue. So try toggling the Google translate option from translating to not translating, and then back to translating.</p>
+            <p class="answer">If only the original subtitles show, click anywhere on the page once so that Chrome can download its language model.</p>
+            <p class="answer">If you are translating the page with Google Translate, it is sometimes slow to react. Try translating the page to English after the video is loaded on screen. Sometimes Google translate thinks that there are too much to translate so it ignores big chunks of them. This is particularly true for videos with a lot of dialogue. So try toggling the Google translate option from translating to not translating, and then back to translating.</p>
             <p class="answer">Also, double check if the video originally comes with subtitles, if not, no translated subtitles can be provided. And make sure the correct original subtitles are selected to be shown on your streaming service.</p>
             <p class="answer">You can also see if refreshing your page and translating again helps.</p>
             <p class="answer" style="text-decoration: underline;">Lastly, the video streaming websites often update and Traditou might not be aware of these changes. This happens if I'm not actively learning French and watching videos on these sites. Please contact me if you think this is the case.</p>
           </li>
           <li>
-            <p class="question">The show that I want to watch is not on Prime Video, Tou.tv, Noovo, TeleQuebec, or TV5Unis, will you support the website that I watch too?</p>
+            <p class="question">The show that I want to watch is not on Prime Video, Tou.tv, TeleQuebec, or TV5Plus, will you support the website that I watch too?</p>
             <p class="answer">If you are looking for support for Netflix, there are a few Chrome extensions that already do that. If the website that you use is not any of the above, you can send me an email and/or sponsor me to subscribe to more video streaming websites so I can add support for the website that you watch. </p> 
           </li>
 
@@ -113,7 +114,7 @@
           </li>
           <li>
             <p class="question">Can I use Traditou to translate to any language?</p>
-            <p class="answer">Yes. As long as Google Translate supports that language.</p>
+            <p class="answer">Yes. Traditou uses your browser's preferred language. For any other language, translate the page with Google Translate.</p>
           </li>
           <li>
             <p class="question">The subtitles seem to flicker a lot. What should I do?</p>
