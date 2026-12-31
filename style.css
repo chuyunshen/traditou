@@ -125,101 +125,246 @@ h4 {
 
 
 
+/* Chrome shows at most 600px of a popup without scrolling */
 #popup-body {
-    font-size: 16px;
-    height:500px; 
-    width: 350px; 
-    margin: 20px;
-    /* font-family: 'Noto Serif SC', serif; */
-    font-family: 'Crimson Text', serif;
-  }
-  
-  .radio-group-wrapper {
-    display: flex;
-    min-height: 200px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-  }
-  
-  .radio-group {
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-  }
-  @media (max-width: 48em) {
-    .radio-group {
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-    }
-  }
-  
-  .radio-group-label {
-    display: block;
-    width: 100%;
-    margin: 10px 0;
-  }
-  
-  .radio-label {
+  width: 316px;
+  margin: 36px 42px 32px;
+  font-family: "Crimson Text", serif;
+  font-size: 17px;
+}
+
+#popup-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+/* The options, see settings.js */
+#options {
+  width: 316px;
+  font-size: 17px;
+}
+
+#options.card {
+  padding: 28px 42px 36px;
+}
+
+.options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.options-title {
+  font: 27px "maler";
+  text-decoration: none;
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background-color: #b9b4ab;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background-color: white;
+  border-radius: 50%;
+  transition: left 0.15s;
+}
+
+.switch:checked {
+  background-color: black;
+}
+
+.switch:checked::after {
+  left: 23px;
+}
+
+.options-body {
+  transition: opacity 0.15s;
+}
+
+.is-off .options-body {
+  opacity: 0.4;
+}
+
+.preview {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 92px;
+  margin-bottom: 14px;
+  /* The white makes the photo lighter */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)),
+    url("screenshots/preview.jpg") center / cover;
+  border-radius: 8px;
+}
+
+/* Like the subtitles on a video */
+#preview {
+  flex: none;
+  height: 34px;
+  margin-bottom: 8px;
+  font: bold 14px/17px Helvetica, Arial, sans-serif;
+  color: white;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 3px black, 0 0 3px black;
+  ruby-position: under;
+  ruby-align: center;
+}
+
+#preview rt {
+  padding: 0 3px;
+  font-size: 12px;
+  color: #ffd54a;
+}
+
+.options-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  color: #777;
+}
+
+#loading {
+  margin-left: 12px;
+  color: #af7835;
+}
+
+#loading.loading::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 2px solid #e3d5c5;
+  border-top-color: #af7835;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+#language {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 5px 9px;
+}
+
+#options select {
+  font: inherit;
+  color: inherit;
+  background-color: white;
+  cursor: pointer;
+}
+
+.modes > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid #b9b4ab;
+  border-bottom-width: 0;
+}
+
+.modes > [hidden] {
+  display: none;
+}
+
+.modes > :first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.modes > :last-child {
+  border-bottom-width: 1px;
+  border-radius: 0 0 6px 6px;
+}
+
+.modes > label {
+  cursor: pointer;
+}
+
+.modes > label:hover {
+  background-color: #f1ede6;
+}
+
+.modes > label:has(:checked) {
+  color: white;
+  background-color: black;
+  border-color: black;
+}
+
+.modes > label:has(:disabled) {
+  color: grey;
+  cursor: default;
+}
+
+.modes > label:has(:focus-visible) {
+  outline: 2px solid #af7835;
+}
+
+.modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+#level-setting {
+  padding: 0 6px 0 26px;
+  background-color: #f1ede6;
+}
+
+#level {
+  padding: 2px 4px;
+  border: none;
+  background-color: transparent;
+}
+
+#words-help {
+  font-size: 15px;
+  color: #777;
+}
+
+  /* A handwritten "new" at the upper right corner of a new option */
+  .has-new {
     position: relative;
-    display: inline-block;
-    margin: 8px;
   }
-  @media (max-width: 48em) {
-    .radio-label {
-      display: block;
-      margin: 10px 0;
-    }
-  }
-  .radio-label input {
-    opacity: 0;
+
+  .new-tag {
     position: absolute;
-  }
-  .radio-label .inner-label {
-    position: relative;
-    display: inline-block;
-  }
-  
- .radio-label input:hover ~ .inner-label {
-    background-color: black;
-    color: white;
-    cursor: pointer; 
-    outline-color: black;
-  }
-  .radio-label input:checked ~ .inner-label {
-    background-color: black;
-    color: white;  
-    outline-color: black;
-  }
-
- .inner-label {
-    border-radius: 5px;
-    outline-width: 1px;
-    outline-style: solid;
-    padding-left: 5px;
-    padding-right: 5px;
-    padding-top: 3px;
-    padding-bottom: 3px;
-    outline-color: grey;
-    width: 200px;
-    text-align: center;
-  }
-
-  #popup-title {
-    font-size: 25px; 
-    display: block; 
-    margin: 0 auto; 
-    text-align: center; 
-    padding-top:15px;
-    font-family: "maler";
-  }
-
-  #title-url {
-    text-decoration: none;
-  }
-
-  #learn-more {
-    margin-bottom: 30px;
+    z-index: 1;
+    top: -17px;
+    left: calc(100% - 19px);
+    padding: 0 3px 1px;
+    font: 700 23px/1 "Caveat", cursive;
+    color: #af7835;
+    /* Keeps the word readable on top of the button */
+    -webkit-text-stroke: 5px white;
+    paint-order: stroke fill;
+    border-bottom: 2px solid #af7835;
+    border-radius: 0 0 40% 60%;
+    transform: rotate(-3deg);
+    pointer-events: none;
   }
 
   #table-of-contents {
@@ -252,17 +397,90 @@ body {
   text-decoration: none;
 }
 
-#main-image {
-    width: 800px; 
-    margin: 40px; 
-    margin-top: 70px;;
-    margin-bottom: 70px;;
-    border-radius: 5px; 
-    outline-style: solid; 
-    outline-width: 1px; 
-    outline-color: grey; 
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 22px 70px 4px rgba(0,0,0,0.56), 0 0 0 1px rgba(0, 0, 0, 0.0); 
-    filter: grayscale(20%)
+/* A screenshot in a browser window */
+.window {
+  position: relative;
+  width: 800px;
+  max-width: 90%;
+  margin: 70px auto;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 22px 70px 4px rgba(0, 0, 0, 0.45);
+}
+
+.window.small {
+  width: 620px;
+  max-width: 100%;
+  margin: 30px auto 70px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 40px 2px rgba(0, 0, 0, 0.35);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  background-color: #e9e6e1;
+}
+
+.window-bar i {
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background-color: #b9b4ab;
+}
+
+.window-bar span {
+  flex: 1;
+  max-width: 420px;
+  margin-left: 12px;
+  padding: 0 12px;
+  font-size: 15px;
+  line-height: 23px;
+  color: #555;
+  background-color: white;
+  border-radius: 12px;
+}
+
+.window-bar img {
+  width: 20px;
+  margin-left: auto;
+}
+
+.window > img {
+  display: block;
+  width: 100%;
+}
+
+/* The popup, open over the video */
+.window > .window-popup {
+  position: absolute;
+  top: 40px;
+  right: 14px;
+  width: 25%;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* As wide as the .window at the top, so wider than the text */
+.options-animation {
+  position: relative;
+  left: 50%;
+  display: block;
+  width: min(800px, 90vw);
+  margin: 0 0 60px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 40px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card {
+  width: fit-content;
+  margin: 30px auto 60px;
+  padding: 14px 60px 22px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 12px 40px 2px rgba(0, 0, 0, 0.25);
 }
 
 .text-wrapper {
@@ -278,15 +496,6 @@ body {
     padding-right: 10px; 
     padding-top: 3px; 
     padding-bottom: 3px;
-}
-
-.popup-highlight {
-    background: linear-gradient(120deg, #E3DED7 0%, #E3DED7 100%);
-    background-repeat: no-repeat;
-    background-size: 100% 50%;
-    background-position: 0 90%;
-    width: fit-content;
-    border-radius: 5px;
 }
 
 a {
@@ -334,18 +543,8 @@ white-space: normal;
     width: 50%;
 }
 
-#main-gif {
-  width: 1000px;
-}
-
 @media (max-width: 1000px){
   .wrapper{
     width: 70%;
-  }
-  #main-image {
-    width: 90%;
-  }
-  #main-gif{
-    width: 100%;
   }
 }

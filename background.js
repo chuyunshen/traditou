@@ -1,64 +1,41 @@
-chrome.webRequest.onCompleted.addListener(
-  function(details) {
-    if ((details.initiator === "https://telequebec.tv" && details.url.includes("vtt")) ||
-      (details.initiator === "https://www.noovo.ca" && details.url.includes("manifest.vtt")) ||
-      (details.initiator === "https://www.tv5unis.ca" && details.url.includes(".vtt")) ||
-      (details.initiator === "https://ici.tou.tv" && details.url.includes("vtt"))) {
-      if (!details.initiator.includes("chrome-extension")) {
-        url = details.url
-        if (details.initiator === "https://www.tv5unis.ca") {
-          url = details.url.substring(0, details.url.indexOf(".vtt") + 4)
-        }
-        fetch(url, {headers: {"from_traditou": "true"}}).then(res => res.text()).then( res =>
-          { 
-            chrome.tabs.query({active: true, currentWindow: true}, function(tabs){
-              chrome.tabs.sendMessage(tabs[0].id, {
-                "type": "subtitles", 
-                "original_vtt": res,
-                "url": url});
-              });
-            console.log(res)
-          })
-      }
+function getFormat(url) {
+  if (url.includes("ttml2")) return "ttml";
+  // Prime Video sometimes puts its TTML inside an MP4 file, e.g. with an ad blocker
+  if (/_text_\d+\.mp4/.test(url)) return "ttml";
+  // TV5+ puts the WebVTT of copy-protected shows inside MP4 files
+  if (/\/SUB\d+_\w+\.(mp4|m4s)/.test(url)) return "mp4-vtt";
+  if (url.includes(".vtt")) return "vtt";
+  if (/subtitle.*\.m3u8/.test(url)) return "playlist";
+  return null;
+}
+
+// Watch for subtitle files and tell the page's content script to fetch them.
+// Chrome only reports requests to hosts listed in manifest.json host_permissions,
+// so a new streaming service needs its subtitle host added there.
+chrome.webRequest.onCompleted.addListener((details) => {
+  const { url, tabId } = details;
+
+  if (tabId <= 0) return;
+
+  const format = getFormat(url);
+  if (!format) return;
+
+  chrome.tabs.sendMessage(tabId, {
+    type: "FETCH_SUBTITLE_FROM_PAGE",
+    url: url,
+    format: format
+  }, () => {
+    if (chrome.runtime.lastError) {
+      // Suppress logging when tabs are updating/dead
     }
-    if (details.initiator === "https://www.primevideo.com" && details.url.includes("ttml2")) {
-      if (!details.initiator.includes("chrome-extension")) {
-        fetch(details.url, {headers: {"from_traditou": "true"}}).then(res => res.text()).then( res =>
-          { 
-            chrome.tabs.query({active: true, currentWindow: true}, function(tabs){
-              chrome.tabs.sendMessage(tabs[0].id, {
-                "type": "subtitles",
-                "original_ttml": res,
-                "url": details.url});
-              });
-            console.log(res)
-          })
-      }
-    }
-  },
-  {
-    // urls: ["<all_urls>"]
-    urls: [
-      "https://*.telequebec.tv/*",
-      "https://*.brightcovecdn.com/*",
-      "https://www.noovo.ca/*",
-      "https://*.9c9media.com/*",
-      "https://*.tou.tv/*",
-      "https://*.akamaized.net/*",
-      "https://*.pv-cdn.net/*",
-      "https://*.primevideo.com/*",
-      "https://*.tv5unis.ca/*",
-      "https://*.llnw.net/*"
-    ] // IMPORTANT: remember to add to manifest.json host permissions
-  }) 
-     
-//STORAGE VALUES
-//First Run, store default settings
-chrome.runtime.onInstalled.addListener(function(details){
-  if(details.reason == "install"){
+  });
+}, { urls: ["<all_urls>"] });
+
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason == "install"){
     chrome.tabs.create({ url: chrome.runtime.getURL("info.html")});
   }
-  // if(details.reason == "update"){
-  //   chrome.tabs.create({ url: chrome.runtime.getURL("update.html") });
-  //   }
+  if (details.reason == "update"){
+    chrome.tabs.create({ url: chrome.runtime.getURL("update.html") });
+  }
 });

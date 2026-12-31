@@ -1,12 +1,15 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="UTF-8">
+    <title>Traditou</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet"> 
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="icons/icon32.png"/>
   </head>
@@ -16,74 +19,73 @@
     <div id="table-of-contents">
       <div id="jump-to-tutorial"><a href="#tutorial">Jump to Tutorial & FAQs</a></div>
     </div>
-    <div class="image-wrapper">
-      <img id="main-image" src="https://imgur.com/R6AOQa5.png">
+    <div class="window">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/translated-subtitles.jpg" alt="Original subtitles with their English translation">
+      <img class="window-popup" src="screenshots/popup-translated.png" alt="The options of Traditou">
     </div>
 
-    <div class="wrapper" style="margin: 0 auto; display: block; width: 50%;"> 
+    <div class="wrapper"> 
 
-      <div class="text-wrapper" id="faq">
+      <div class="text-wrapper" id="introduction">
         <h3 id="intro">Introduction</h3>
-        <p>Traditou intercepts the original subtitle files sent from the website servers, 
-          parses them and displays the original subtitles along with translated subtitles on the bottom, with Google translate.</p>
+        <p>Traditou shows the original subtitles together with a translation. 
+          You can also have only the difficult words translated, right under the word.</p>
       </div>
       
       <div class="text-wrapper" id="why">
         <h3>Why Traditou?</h3>
-        <p>This extension can be used with the a number of streaming websites: 
+        <p>This extension can be used with a number of streaming websites: 
           <a href="https://primevideo.com" target="_blank">Prime Video</a>, 
           <a href="https://ici.tou.tv/" target="_blank">Tou.tv</a>, 
-          <a href="https://noovo.ca" target="_blank">Noovo.ca</a>, 
-          <a href="https://video.telequebec.tv/" target="_blank">TeleQuebec</a>, 
-          and <a href="https://www.tv5unis.ca/" target="_blank">TV5Unis</a>, 
+          <a href="https://telequebec.tv/" target="_blank">TeleQuebec</a>, 
+          and <a href="https://www.tv5plus.ca/" target="_blank">TV5Plus</a>, 
           with the goal of language learning in mind.</p>
-        <p>Traditou not only matches words closely, it also transforms TV-style rolling captions 
+        <p>Traditou also transforms TV-style rolling captions 
           (which are visually difficult to follow) into more readable streaming service style subtitles.</p> 
         <p>Traditou is free and open-source!</p> 
       </div>
-    </div>
-      
-    <div class="image-wrapper">
-      <img id="main-gif" src="https://imgur.com/nTPqK7e.gif">
     </div>
 
     <div class="wrapper"> 
 
       <div class="text-wrapper" id="tutorial">
         <h3>Tutorial</h3>
-        <div>First steps to displaying auto-translated subtitles: </div>
         <ol>
-          <li>Ensure the video's built-in subtitles are enabled (so subtitle files are sent from the video servers).</li>
-          <li>Right click to select "Translate to ..." or use Chrome's built-in Google translate icon on the top right to translate the page to your desired language.</li>
+          <li>Turn on the website's original subtitles in the video player, so that they are sent to your browser. On Tou.tv this isn't needed.</li>
+          <li>Play the video. Traditou replaces the subtitles and translates them automatically.</li>
+          <li>The first time you use a language, Chrome downloads a small language model. The video says "Loading" until it is ready. If it says "Click here to translate", do so once, since Chrome needs a click before it starts.</li>
         </ol>
-          <div class="highlight">Note: for Telequebec and Tou.tv, to translate the page, right click on the bottom video progress bar.</div>
-          <div class="image-wrapper">
-            <img src="https://imgur.com/ucz6R2l.png" style="height: 400px">
-            <img src="https://imgur.com/Ns0PB0O.png" style="height: 400px">
-          </div>
-        <h4>How to display both original and translated subtitles: </h3> 
-        <p>Make sure Traditou's "Original + translated subtitles" mode is enabled.</p>
-        <div class="image-wrapper">
-          <img src="https://imgur.com/PfrCBDV.png" style="height: 300px">
-        </div>
-        
-        <h4>Display only translated subtitles</h4> 
-        <p>Toggle Traditou's subtitle mode to "Translated subtitles", and also still leave Google's auto-translation enabled.</p>
-        <div class="image-wrapper">
-          <img src="https://imgur.com/Z0smLyt.png" style="height: 300px">
-        </div>
 
-        <h4>Display only original subtitles</h4> 
-        <p>Toggle Traditou's subtitle mode to "Original subtitles". Now it doesn't matter if Google's auto-translation is enabled or not.</p>
-        <div class="image-wrapper">
-          <img src="https://imgur.com/Z0smLyt.png" style="height: 300px">
-        </div>
+        <h4>Choose what to see</h4>
+        <p>Click the Traditou icon in Chrome's toolbar at any time, or choose here:</p>
+        <div class="card" id="options"></div>
 
+        <img class="options-animation" src="screenshots/options.webp" alt="The same subtitle with each option">
+
+        <h4>Translate only difficult words</h4>
+        <p>Traditou can <i>traduire tout</i>, but it can also <i>traduire pas&nbsp;tout</i>!</p>
+        <p>Choose "Original + difficult words" and your level. 
+          Words above your level are bold and underlined, with their translation underneath. 
+          For example, with B1 you see translations for words of level B2 and up. With A1, nearly every word is translated.</p>
+        <div class="highlight">Between two levels? Try the lower one first.</div>
+        <h4>Translate to another language</h4>
+        <p>Traditou starts with your browser's preferred language. Choose another one under "Translate to".</p>
+        <div class="window small">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/spanish.jpg" alt="Original subtitles with their Spanish translation">
+    </div>
+
+        <h4>If your browser can't translate by itself</h4>
+        <p>Automatic translation needs Chrome 138 or later on a computer. It also works in recent versions of Edge. In other browsers, or if your language isn't in the list, 
+          translate the page with Google Translate: right click on the page and select "Translate to ...". 
+          On TeleQuebec, right click on the progress bar of the video. Translating only difficult words isn't possible this way.</p>
 
         <h4>Change subtitles' appearance</h4>
-        <p>The styling of the subtitle boxes for iOS systems are in settings, under accessibility. 
-          You can select an existing style for your subtitles or create a customized style. 
-          Once you have made your choice, be sure to restart your browser to see the changes.</p>
+        <p>On a Mac, the style of subtitles is in System Settings, under Accessibility, Captions. 
+          On Windows, it is in Settings, under Accessibility, Captions. 
+          You can select an existing style or create your own. 
+          Once you have made your choice, restart your browser to see the changes.</p>
       </div>
 
       <div class="image-wrapper">
@@ -97,13 +99,14 @@
         <ol>
           <li>
             <p class="question">Subtitles are not showing up. What's wrong?</p>
-            <p class="answer">Sometimes Google translate is slow to react. Try translating the page to English after the video is loaded on screen. Or try toggling the Google translate option from translating to not translating, and then back to translating.</p>
-            <p class="answer">Also, double check if the video originally comes with subtitles, if not, no translated subtitles can be provided. And make sure the correct original subtitles are selected to be shown on your streaming service.</p>
-            <p class="answer">You can also see if refreshing your page and translating again helps.</p>
-            <p class="answer" style="text-decoration: underline;">Lastly, the video streaming websites often update and Traditou might not be aware of these changes. This happens if I'm not actively learning French and watching videos on these sites. Please contact me if you think this is the case.</p>
+            <p class="answer">If only the original subtitles show, Chrome may still be loading the language, which the video then says at the top. If nothing happens, click anywhere on the video page once.</p>
+            <p class="answer">Also, double check that the video comes with original subtitles and that they are turned on in the video player. Some shows don't have any, and then there is nothing to translate.</p>
+            <p class="answer">Click the Traditou icon to make sure that the switch at the top is on, and see if refreshing the page helps.</p>
+            <p class="answer">If you are translating the page with Google Translate, it is sometimes slow to react, or skips parts of videos with a lot of dialogue. Try switching the translation off and on again once the video is playing.</p>
+            <p class="answer" style="text-decoration: underline;">Lastly, the video streaming websites often update and Traditou might not be aware of these changes. Please contact me if you think this is the case.</p>
           </li>
           <li>
-            <p class="question">The show that I want to watch is not on Prime Video, Tou.tv, Noovo, TeleQuebec, or TV5Unis, will you support the website that I watch too?</p>
+            <p class="question">The show that I want to watch is not on Prime Video, Tou.tv, TeleQuebec, or TV5Plus, will you support the website that I watch too?</p>
             <p class="answer">If you are looking for support for Netflix, there are a few Chrome extensions that already do that. If the website that you use is not any of the above, you can send me an email and/or sponsor me to subscribe to more video streaming websites so I can add support for the website that you watch. </p> 
           </li>
 
@@ -112,20 +115,28 @@
             <p class="answer">You can use a VPN to change your IP address in order to access Canadian content.</p>
           </li>
           <li>
-            <p class="question">Can I use Traditou to translate to any language?</p>
-            <p class="answer">Yes. As long as Google Translate supports that language.</p>
+            <p class="question">How does Traditou decide which words are difficult?</p>
+            <p class="answer">It looks at what French courses usually teach at each level, not at how common a word is: you can hear a word all the time without having learned it. When in doubt, the word is translated. The levels are an estimate, so if you see too many or too few translations, try another level. Names are not translated. The most common Québec words, like "char" and "blonde", are only translated at levels A1 and A2. The forms of the words are from <a href="http://www.lexique.org" target="_blank">Lexique 3.83</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>).</p>
           </li>
           <li>
-            <p class="question">The subtitles seem to flicker a lot. What should I do?</p>
-            <p class="answer">You can try to see if restarting your browser helps.</p>
+            <p class="question">Can I use Traditou to translate to any language?</p>
+            <p class="answer">Click the Traditou icon and choose from more than 30 languages. If yours isn't there, translate the page with Google Translate.</p>
+          </li>
+          <li>
+            <p class="question">Does Traditou work with an ad blocker?</p>
+            <p class="answer">Yes. It is tested with uBlock Origin Lite. If subtitles don't show up with another ad blocker, try turning it off for that website.</p>
+          </li>
+          <li>
+            <p class="question">Does Traditou collect my data?</p>
+            <p class="answer">No. Subtitles are translated on your computer, and your settings stay in your browser.</p>
           </li>
         </ol>
       </div>
 
 
-      <div class="text-wrapper" id="faq">
+      <div class="text-wrapper" id="support">
         <div id="support-me">
-        <p>To support my work, you can leave a 5-star <a href="https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">review</a> for Traditou, and/or <a href="https://www.buymeacoffee.com/chuyunshen" target="_blank">buy me a coffee so I can subscribe to more video streaming websites and make Traditou compatible with them.</a>.
+        <p>To support my work, you can leave a 5-star <a href="https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">review</a> for Traditou, and/or <a href="https://www.buymeacoffee.com/chuyunshen" target="_blank">buy me a coffee so I can subscribe to more video streaming websites and make Traditou compatible with them</a>.
         </p>
         <p>To report bugs, please <a href="mailto:chuyun.shen@outlook.com" target="_blank">contact me</a> or open an issue on <a href="https://github.com/chuyunshen/traditou" target="_blank">GitHub</a>.
         </p>
@@ -136,19 +147,20 @@
             Share Traditou with friends:
             </div>
             <a class="share-icon" href="https://www.facebook.com/sharer/sharer.php?u=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="fa fa-facebook-square"></i>
+                <i class="ph ph-facebook-logo"></i>
             </a>
-            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,,Bilingual,PrimeVideo,Noovo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
-                <i class="fa fa-twitter"></i>
+            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,Bilingual,PrimeVideo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
+                <i class="ph ph-x-logo"></i>
             </a>
             <a class="share-icon" href="https://www.reddit.com/submit?url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="fa fa-reddit"></i>
+                <i class="ph ph-reddit-logo"></i>
             </a>
             <a class="share-icon" href="https://github.com/chuyunshen/traditou" target="_blank">
-                <i class="fa fa-github"></i>
+                <i class="ph ph-github-logo"></i>
             </a>
         </div>
     </div>
     </div>
+    <script src="dist/settings_bundle.js"></script>
   </body>
 </html>

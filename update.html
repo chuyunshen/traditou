@@ -1,26 +1,46 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="UTF-8">
+    <title>Traditou</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet"> 
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="icons/icon32.png"/>
   </head>
   <body>
     <h1 id="title">Traditou</h1>
     
-    <div class="wrapper" style="margin: 0 auto; display: block; width: 50%;"> 
+    <div class="window">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/difficult-words.jpg" alt="A subtitle with a translated difficult word">
+      <img class="window-popup" src="screenshots/popup.png" alt="The options of Traditou">
+    </div>
 
-      <div class="text-wrapper" id="faq">
+    <div class="wrapper"> 
+      <div class="text-wrapper">
         <h3 id="intro">What's new?</h3>
-        <p>Major update: Traditou now supports Amazon Prime Video and TV5Unis!</p>
-        <p>TeleQuebec and Tou.tv updated their video streaming software so the code from the previous version of Traditou became outdated. 
-            But now with the newest update, you can use Traditou the same way as before again!
-        </p>
+
+        <h4>Translate only the difficult words</h4>
+        <p>Traditou could already <i>traduire tout</i>. Now it can also <i>traduire pas&nbsp;tout</i>!</p>
+        <p>You know most of the words, just not all of them? Choose your level, and only the words above it are translated, right under the word.</p>
+        <div class="card" id="options"></div>
+
+        <h4>Automatic translation, in your language</h4>
+        <p>You no longer need to translate the page yourself. On Chrome 138 and later, Traditou translates the subtitles automatically, into the language you choose.</p>
+        <div class="window small">
+      <div class="window-bar"><i></i><i></i><i></i><span>telequebec.tv</span><img src="icons/icon48.png" alt=""></div>
+      <img src="screenshots/spanish.jpg" alt="Original subtitles with their Spanish translation">
+    </div>
+
+        <h4>Prime Video, TeleQuebec, Tou.tv and TV5Plus work again</h4>
+        <p>Also when you continue to the next episode. Subtitles now stay above the video controls and off the edge of the screen.</p>
+        <div class="highlight">Noovo is now part of Crave, which is not supported.</div>
       </div>
     </div>
 
@@ -38,19 +58,20 @@
             Share Traditou with friends:
             </div>
             <a class="share-icon" href="https://www.facebook.com/sharer/sharer.php?u=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="fa fa-facebook-square"></i>
+                <i class="ph ph-facebook-logo"></i>
             </a>
-            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,,Bilingual,PrimeVideo,Noovo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
-                <i class="fa fa-twitter"></i>
+            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,Bilingual,PrimeVideo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
+                <i class="ph ph-x-logo"></i>
             </a>
             <a class="share-icon" href="https://www.reddit.com/submit?url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="fa fa-reddit"></i>
+                <i class="ph ph-reddit-logo"></i>
             </a>
             <a class="share-icon" href="https://github.com/chuyunshen/traditou" target="_blank">
-                <i class="fa fa-github"></i>
+                <i class="ph ph-github-logo"></i>
             </a>
         </div>
     </div>
     </div>
+    <script src="dist/settings_bundle.js"></script>
   </body>
 </html>

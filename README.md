@@ -1,49 +1,63 @@
 # Traditou
 
-Find it on the <a href="https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">Chrome Web Store</a>.
+Learn French with the shows you watch. Traditou shows the French subtitles of streaming websites together with a translation, or translates only the words that are difficult for your level.
 
-It intercepts the original subtitle files sent from the website servers, parses them and displays the original subtitles along with auto-translated subtitles on the bottom.
+Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob).
 
-This extension can be used with the a number of streaming websites: [Prime Video](https://primevideo.com), [Tou.tv](https://ici.tou.tv/), [Noovo.ca](https://noovo.ca), [TeleQuebec](https://video.telequebec.tv/), [TV5Unis](https://www.tv5unis.ca) with the goal of language learning in mind.
+![The same subtitle with each option of Traditou](screenshots/options.webp)
 
-Traditou not only matches words closely, it also transforms TV-style rolling captions (which are visually difficult to follow) into more readable streaming service style subtitles.
+![A subtitle with a translated difficult word](screenshots/difficult-words.jpg)
 
-<img src="https://imgur.com/R6AOQa5.png">
-<img src="https://imgur.com/nTPqK7e.gif" style="margin-left:20px">
+### Features
 
-### Quick Start
+- **Original + translated subtitles**, only one of the two, or **only the difficult words** translated, for French levels A1 to C1.
+- Translates automatically into more than 30 languages. Translation happens on your computer.
+- Turns TV-style rolling captions, which are difficult to follow, into subtitles that are easier to read.
+- Free and open source.
+
+### Where it works
+
+| Website | |
+| --- | --- |
+| [Tou.tv](https://ici.tou.tv/) | Works |
+| [TeleQuebec](https://telequebec.tv/) | Works |
+| [TV5Plus](https://www.tv5plus.ca) | Works |
+| [Prime Video](https://primevideo.com) | Works |
+
+Noovo is now part of Crave, which is not supported.
+
+| Browser | |
+| --- | --- |
+| Chrome 138 or later | Works |
+| Older Chrome | Translate the page with Google Translate. Translating only difficult words isn't possible. |
+| Edge | Works in Edge 159. In Edge 150, automatic translation didn't start. |
+| Chromium | The websites themselves can't play their videos in it. |
+
+It also works with an ad blocker (tested with uBlock Origin Lite).
+
+### Quick start
+
 ```
-cd traditou
-```
-To install all the dependencies, simply do
- ```
 npm install
+npm run build
+npm test
 ```
 
-To compile the content scripts:
+To try it, open `chrome://extensions`, turn on Developer mode, select "Load unpacked" and choose this folder.
 
-```
-rollup -c
-```
+### Documentation
 
-To test the extension locally, go to Chrome extensions -> Manage Extensions -> Load unpacked.
+- [How Traditou works](docs/ARCHITECTURE.md), and how to add a website
+- [Testing and releasing](docs/RELEASING.md)
+- [Chrome Web Store text](docs/STORE_LISTING.md)
 
-Prepare for another Chrome Web Store release:
-First cd out of the traditou directory and then
-```
-rm traditou.zip & zip -r traditou.zip traditou  -x "**/node_modules/*" -x "**/.git/*" -x "**/.DS_Store" -x "**/content/*" -x "**/tests/*" -x "**/package.json" -x "**/package-lock.json" -x "**/.gitignore" -x "**/rollup.config.js" -x "**/images/*"
-```
+### Ideas
 
-### TODO list
+- Turn on the website's own subtitles automatically
+- Different colours for the French and translated subtitles
+- French version of the instructions
+- Dark mode for the popup and the instructions
 
-- Add instructions for Windows and Linux for adjusting subtitle appearances in settings
-- Add comments to code
-- Make the subtitle button always enabled, so subtitles will be sent from the server
-- Test on Chromium
-- Look into differentiating French and English subtitle colours
-- Translate the info page to french
-- Dark mode for the popup panel and the info page
-- Tooltips for select options on the popup
+### Credits
 
-### Testing steps before new release:
-- Test on Chrome, Edge, and Chromium
+Word forms and frequencies are from [Lexique 3.83](http://www.lexique.org) by Boris New and Christophe Pallier, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `data/wordLevels.txt` is derived from it and has the same license.
