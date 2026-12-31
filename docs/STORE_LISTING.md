@@ -17,10 +17,9 @@ Traditou shows the original French subtitles together with a translation. Or tel
 In other words: Traditou could already traduire tout. Now it can also traduire pas tout!
 
 NEW IN THIS VERSION
-• Translate only the difficult words, for your level (A1 to C1)
+• Translate only the difficult words, for your level: from A1 (absolute beginner) to C1 (advanced)
 • Automatic translation: no need to translate the page yourself anymore
-• More than 30 languages to translate to
-• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again, also when the next episode starts
+• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again
 
 FOUR WAYS TO WATCH
 1. Original + translated subtitles
@@ -31,7 +30,7 @@ FOUR WAYS TO WATCH
 Traditou also turns TV-style rolling captions, which are hard to follow, into subtitles that are easy to read.
 
 WHERE IT WORKS
-Tou.tv, TeleQuebec.tv, TV5Plus.ca and Prime Video, for shows that have French subtitles. Noovo is now part of Crave, which is not supported.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca and Prime Video, for shows that have French subtitles.
 
 HOW TO USE IT
 1. Turn on the French subtitles in the video player. On Tou.tv this isn't needed.
@@ -58,10 +57,9 @@ Traditou affiche les sous-titres français originaux avec leur traduction. Ou in
 Autrement dit : Traditou savait déjà traduire tout. Maintenant, il sait aussi traduire pas tout !
 
 NOUVEAU DANS CETTE VERSION
-• Traduction des mots difficiles seulement, selon votre niveau (de A1 à C1)
+• Traduction des mots difficiles seulement, selon votre niveau : de A1 (grand débutant) à C1 (avancé)
 • Traduction automatique : plus besoin de traduire la page vous-même
-• Plus de 30 langues de traduction
-• Prime Video, Tou.tv, Télé-Québec et TV5+ fonctionnent à nouveau, même quand l'épisode suivant commence
+• Prime Video, Tou.tv, Télé-Québec et TV5+ fonctionnent à nouveau
 
 QUATRE FAÇONS DE REGARDER
 1. Sous-titres originaux + traduction
@@ -72,7 +70,7 @@ QUATRE FAÇONS DE REGARDER
 Traditou transforme aussi les sous-titres défilants de la télé, difficiles à suivre, en sous-titres faciles à lire.
 
 OÙ ÇA MARCHE
-Tou.tv, TeleQuebec.tv, TV5Plus.ca et Prime Video, pour les émissions qui ont des sous-titres français. Noovo fait maintenant partie de Crave, qui n'est pas pris en charge.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca et Prime Video, pour les émissions qui ont des sous-titres français.
 
 COMMENT L'UTILISER
 1. Activez les sous-titres français dans le lecteur vidéo. Sur Tou.tv, ce n'est pas nécessaire.
@@ -99,10 +97,9 @@ Traditou muestra los subtítulos originales en francés junto con una traducció
 En otras palabras: Traditou ya sabía «traduire tout» (traducir todo). ¡Ahora también sabe «traduire pas tout» (traducir no todo)!
 
 NOVEDADES DE ESTA VERSIÓN
-• Traduce solo las palabras difíciles, según tu nivel (de A1 a C1)
+• Traduce solo las palabras difíciles, según tu nivel: de A1 (principiante absoluto) a C1 (avanzado)
 • Traducción automática: ya no tienes que traducir la página
-• Más de 30 idiomas de traducción
-• Prime Video, Tou.tv, Télé-Québec y TV5+ vuelven a funcionar, también cuando empieza el siguiente episodio
+• Prime Video, Tou.tv, Télé-Québec y TV5+ vuelven a funcionar
 
 CUATRO MANERAS DE VER
 1. Subtítulos originales + traducción
@@ -113,7 +110,7 @@ CUATRO MANERAS DE VER
 Traditou también convierte los subtítulos de televisión que se desplazan, difíciles de seguir, en subtítulos fáciles de leer.
 
 DÓNDE FUNCIONA
-Tou.tv, TeleQuebec.tv, TV5Plus.ca y Prime Video, con los programas que tienen subtítulos en francés. Noovo ahora es parte de Crave, que no es compatible.
+Tou.tv, TeleQuebec.tv, TV5Plus.ca y Prime Video, con los programas que tienen subtítulos en francés.
 
 CÓMO SE USA
 1. Activa los subtítulos en francés en el reproductor. En Tou.tv no hace falta.
