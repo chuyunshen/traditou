@@ -434,11 +434,14 @@ body {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
 }
 
-.options-gif {
+/* As wide as the .window at the top, so wider than the text */
+.options-animation {
+  position: relative;
+  left: 50%;
   display: block;
-  width: 620px;
-  max-width: 100%;
-  margin: 0 auto 60px;
+  width: min(800px, 90vw);
+  margin: 0 0 60px;
+  transform: translateX(-50%);
   border-radius: 10px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 40px 2px rgba(0, 0, 0, 0.35);
 }

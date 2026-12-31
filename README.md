@@ -4,7 +4,7 @@ Learn French with the shows you watch. Traditou shows the French subtitles of st
 
 Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob).
 
-![The same subtitle with each option of Traditou](screenshots/options.gif)
+![The same subtitle with each option of Traditou](screenshots/options.webp)
 
 ![A subtitle with a translated difficult word](screenshots/difficult-words.jpg)
 
