@@ -17,9 +17,54 @@
 
       <div class="text-wrapper" id="faq">
         <h3 id="intro">What's new?</h3>
-        <p>You no longer need to translate the page yourself: on Chrome 138 and later, Traditou translates the subtitles automatically.</p>
-        <p>Traditou now again supports TeleQuebec, Tou.tv, and TV5Plus!</p>
+        <p><b>Translate only the difficult words.</b> Choose your French level, and only the words above it are translated, right under the word.</p>
+        <p><b>Automatic translation.</b> You no longer need to translate the page yourself: on Chrome 138 and later, Traditou translates the subtitles automatically.</p>
+        <p><b>TeleQuebec, Tou.tv, and TV5Plus work again,</b> also when you continue to the next episode.</p>
         <p>Noovo is now part of Crave, which is not supported.</p>
+      </div>
+      <div class="text-wrapper" id="settings">
+        <h3>What would you like to see?</h3>
+        <p>You can translate everything, or only the words that are difficult for your level of French. Change this at any time by clicking the Traditou icon.</p>
+    <div class="radio-group-wrapper">
+      <div class='radio-group'>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='dual-mode' checked='checked'>
+            <span class='inner-label'>Original + translated subtitles</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='words-mode'>
+            <span class='inner-label'>Original + difficult words</span>
+        </label>
+        <div id="level-setting">
+          <label for="level">My French level:</label>
+          <select id="level">
+            <option>A1</option>
+            <option>A2</option>
+            <option selected>B1</option>
+            <option>B2</option>
+            <option>C1</option>
+          </select>
+          <div id="level-help" class="setting-help">Only words above your level are translated. Between two levels? Choose the lower one.</div>
+        </div>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='french-mode'>
+            <span class='inner-label'>Original subtitles only</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='english-mode'>
+            <span class='inner-label'>Translated subtitles only</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='off'>
+            <span class='inner-label'>Turn Traditou off</span>
+        </label>
+        <div id="language-setting">
+          <label for="language">Translate to:</label>
+          <select id="language"></select>
+          <div class="setting-help">If subtitles stay in French after changing this, click on the video page once.</div>
+        </div>
+      </div>
+    </div>
       </div>
     </div>
 
@@ -39,7 +84,7 @@
             <a class="share-icon" href="https://www.facebook.com/sharer/sharer.php?u=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
                 <i class="ph ph-facebook-logo"></i>
             </a>
-            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,,Bilingual,PrimeVideo,Noovo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
+            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,Bilingual,PrimeVideo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
                 <i class="ph ph-x-logo"></i>
             </a>
             <a class="share-icon" href="https://www.reddit.com/submit?url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
@@ -51,5 +96,6 @@
         </div>
     </div>
     </div>
+    <script type="module" src="settings.js"></script>
   </body>
 </html>

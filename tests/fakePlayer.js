@@ -58,7 +58,7 @@ export function getShownSubtitles(video) {
 
 let observers = [];
 
-export function installBrowser({ savedMode } = {}) {
+export function installBrowser(settings) {
     const NativeObserver = window.MutationObserver;
     globalThis.MutationObserver = class extends NativeObserver {
         constructor(callback) {
@@ -77,11 +77,12 @@ export function installBrowser({ savedMode } = {}) {
     };
     globalThis.Translator = {
         availability: async () => "available",
-        create: async () => ({ translate: async text => `[en] ${text}` }),
+        create: async ({ targetLanguage }) => ({ translate: async text => `[${targetLanguage}] ${text}` }),
     };
 
     const listeners = [];
-    const storage = savedMode ? { mode: savedMode } : {};
+    const settingsListeners = [];
+    const storage = { ...settings };
     globalThis.chrome = {
         runtime: {
             getURL: path => `chrome-extension://traditou/${path}`,
@@ -90,12 +91,17 @@ export function installBrowser({ savedMode } = {}) {
         storage: {
             local: {
                 get: async () => ({ ...storage }),
-                set: jest.fn(async values => { Object.assign(storage, values); }),
+                set: async values => {
+                    Object.assign(storage, values);
+                    const changes = Object.fromEntries(
+                        Object.entries(values).map(([name, newValue]) => [name, { newValue }]));
+                    settingsListeners.forEach(listener => listener(changes));
+                },
             },
+            onChanged: { addListener: listener => settingsListeners.push(listener) },
         },
         tabs: {
-            query: (_, callback) => callback([{ id: 1 }]),
-            sendMessage: jest.fn((_, message) => listeners.forEach(listener => listener(message))),
+            sendMessage: (_, message) => listeners.forEach(listener => listener(message)),
         },
     };
 

@@ -205,6 +205,17 @@ h4 {
     text-align: center;
   }
 
+  #level-setting, #language-setting {
+    width: 210px;
+    margin: 0 8px 8px;
+    text-align: center;
+  }
+
+  .setting-help {
+    font-size: 14px;
+    color: grey;
+  }
+
   #popup-title {
     font-size: 25px; 
     display: block; 

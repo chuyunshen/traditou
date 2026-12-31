@@ -19,7 +19,6 @@
   
     "permissions": [
         "storage",
-        "tabs",
         "webRequest"
       ],
     "host_permissions": [
@@ -43,6 +42,17 @@
           "https://www.tv5plus.ca/*"
         ],
         "js":["dist/content_bundle.js"]
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": ["data/wordLevels.txt"],
+        "matches": [
+          "https://telequebec.tv/*",
+          "https://ici.tou.tv/*",
+          "https://www.primevideo.com/*",
+          "https://www.tv5plus.ca/*"
+        ]
       }
     ],
     "action": {

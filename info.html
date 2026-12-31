@@ -22,10 +22,55 @@
 
     <div class="wrapper" style="margin: 0 auto; display: block; width: 50%;"> 
 
+      <div class="text-wrapper" id="settings">
+        <h3>What would you like to see?</h3>
+        <p>You can translate everything, or only the words that are difficult for your level of French. Change this at any time by clicking the Traditou icon.</p>
+    <div class="radio-group-wrapper">
+      <div class='radio-group'>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='dual-mode' checked='checked'>
+            <span class='inner-label'>Original + translated subtitles</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='words-mode'>
+            <span class='inner-label'>Original + difficult words</span>
+        </label>
+        <div id="level-setting">
+          <label for="level">My French level:</label>
+          <select id="level">
+            <option>A1</option>
+            <option>A2</option>
+            <option selected>B1</option>
+            <option>B2</option>
+            <option>C1</option>
+          </select>
+          <div id="level-help" class="setting-help">Only words above your level are translated. Between two levels? Choose the lower one.</div>
+        </div>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='french-mode'>
+            <span class='inner-label'>Original subtitles only</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='english-mode'>
+            <span class='inner-label'>Translated subtitles only</span>
+        </label>
+        <label class='radio-label'>
+            <input name="mode" type='radio' id='off'>
+            <span class='inner-label'>Turn Traditou off</span>
+        </label>
+        <div id="language-setting">
+          <label for="language">Translate to:</label>
+          <select id="language"></select>
+          <div class="setting-help">If subtitles stay in French after changing this, click on the video page once.</div>
+        </div>
+      </div>
+    </div>
+      </div>
+
       <div class="text-wrapper" id="faq">
         <h3 id="intro">Introduction</h3>
-        <p>Traditou intercepts the original subtitle files sent from the website servers, 
-          parses them and displays the original subtitles along with translated subtitles on the bottom.</p>
+        <p>Traditou shows the original subtitles of French shows together with a translation. 
+          You can also have only the difficult words translated, right under the word.</p>
       </div>
       
       <div class="text-wrapper" id="why">
@@ -53,15 +98,20 @@
         <div>First steps to displaying auto-translated subtitles: </div>
         <ol>
           <li>Ensure the video's built-in subtitles are enabled (so subtitle files are sent from the video servers).</li>
-          <li>Play the video. Subtitles are translated automatically into your browser's preferred language. The first time, Chrome downloads a small language model, so it can take a moment.</li>
-          <li>To use another language, or if your browser is older than Chrome 138, right click and select "Translate to ..." to translate the page with Google Translate instead.</li>
+          <li>Play the video. Subtitles are translated automatically into your browser's preferred language, or the language you choose by clicking the Traditou icon. The first time, Chrome downloads a small language model, so it can take a moment.</li>
+          <li>If your browser is older than Chrome 138, or doesn't offer your language, right click and select "Translate to ..." to translate the page with Google Translate instead.</li>
         </ol>
           <div class="highlight">Note: for Telequebec, to translate the page with Google Translate, right click on the bottom video progress bar.</div>
           <div class="image-wrapper">
             <img src="https://imgur.com/ucz6R2l.png" style="height: 400px">
             <img src="https://imgur.com/Ns0PB0O.png" style="height: 400px">
           </div>
-        <h4>How to display both original and translated subtitles: </h3> 
+        <h4>Translate only difficult words</h4>
+        <p>Click the Traditou icon, select "Original + difficult words" and choose your French level. 
+          Words above your level are underlined, with their translation underneath. 
+          For example, with B1 you see translations for words of level B2 and up. This needs Chrome 138 or later.</p>
+
+        <h4>How to display both original and translated subtitles: </h4> 
         <p>Make sure Traditou's "Original + translated subtitles" mode is enabled.</p>
         <div class="image-wrapper">
           <img src="https://imgur.com/PfrCBDV.png" style="height: 300px">
@@ -113,8 +163,12 @@
             <p class="answer">You can use a VPN to change your IP address in order to access Canadian content.</p>
           </li>
           <li>
+            <p class="question">How does Traditou decide which words are difficult?</p>
+            <p class="answer">It looks at how common a word is in films and books: the more common, the lower the level. The levels are an estimate, so if you see too many or too few translations, try another level. Names and the most common Québec words, like "char" and "blonde", are not translated. Word frequencies are from <a href="http://www.lexique.org" target="_blank">Lexique 3.83</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>).</p>
+          </li>
+          <li>
             <p class="question">Can I use Traditou to translate to any language?</p>
-            <p class="answer">Yes. Traditou uses your browser's preferred language. For any other language, translate the page with Google Translate.</p>
+            <p class="answer">Click the Traditou icon and choose from more than 30 languages. If yours isn't there, translate the page with Google Translate.</p>
           </li>
           <li>
             <p class="question">The subtitles seem to flicker a lot. What should I do?</p>
@@ -139,7 +193,7 @@
             <a class="share-icon" href="https://www.facebook.com/sharer/sharer.php?u=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
                 <i class="ph ph-facebook-logo"></i>
             </a>
-            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,,Bilingual,PrimeVideo,Noovo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
+            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,Bilingual,PrimeVideo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
                 <i class="ph ph-x-logo"></i>
             </a>
             <a class="share-icon" href="https://www.reddit.com/submit?url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
@@ -151,5 +205,6 @@
         </div>
     </div>
     </div>
+    <script type="module" src="settings.js"></script>
   </body>
 </html>

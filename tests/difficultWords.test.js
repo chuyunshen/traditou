@@ -1,0 +1,59 @@
+import { readFileSync } from "node:fs";
+import { jest } from "@jest/globals";
+import { annotateDifficultWords, findDifficultWords, isSimilar } from "../content/core/difficultWords";
+
+const file = readFileSync("data/wordLevels.txt", "utf8");
+const wordLevels = new Map(file.trim().split("\n").flatMap((line, level) => line.split(" ").map(word => [word, level])));
+const find = (text, level = "B1") => findDifficultWords(text, level, wordLevels).map(({ word }) => word);
+
+test("finds the words above the level", () => {
+    const text = "Il a hébergé son frère et mis la nappe sur la table";
+    expect(find(text, "B1")).toEqual(["hébergé", "nappe"]);
+    expect(find(text, "C1")).toEqual([]);
+    expect(find("Je suis allé à la maison parce que j'étais fatigué", "A2")).toEqual([]);
+});
+
+test("handles apostrophes, hyphens and ligatures", () => {
+    expect(find("Aujourd’hui, qu'est-ce qu’on fait jusqu'à midi? Quelqu'un vient-il? Sais-tu, le cœur...")).toEqual([]);
+    expect(find("C'est l’héritage")).toEqual(["héritage"]);
+});
+
+test("skips names", () => {
+    expect(find("Bonjour Véronique! Ricardo est là")).toEqual([]);
+});
+
+test("skips common Québec words, but not the less common ones", () => {
+    expect(find("Ma blonde a pris mon char, faque chus tanné de la chicane")).toEqual(expect.arrayContaining(["tanné", "chicane"]));
+    expect(find("Ma blonde a pris mon char, mon chum est niaiseux, t'sais")).toEqual([]);
+});
+
+test("ignores translations that look like the word", () => {
+    expect(isSimilar("célébrer", "celebrate")).toBe(true);
+    expect(isSimilar("dirty", "Dirty")).toBe(true);
+    expect(isSimilar("avocat", "lawyer")).toBe(false);
+    expect(isSimilar("nappe", "tablecloth")).toBe(false);
+});
+
+describe("annotating", () => {
+    beforeAll(() => {
+        globalThis.chrome = { runtime: { getURL: path => path } };
+        globalThis.fetch = async () => ({ text: async () => file });
+    });
+
+    test("translates a word as it is used in the sentence", async () => {
+        const translate = jest.fn(async () => "He [hosted] his brother");
+        expect(await annotateDifficultWords("Il a hébergé son frère", "B1", translate))
+            .toBe("Il a <ruby><b><u>hébergé</u></b><rt>hosted</rt></ruby> son frère");
+        expect(translate.mock.calls).toEqual([["Il a [hébergé] son frère"]]);
+    });
+
+    test("translates the word alone if the brackets are lost", async () => {
+        const translate = async text => text === "nappe" ? "tablecloth" : "The tablecloth";
+        expect(await annotateDifficultWords("La nappe", "B1", translate)).toContain("<rt>tablecloth</rt>");
+    });
+
+    test("translates Québec words by their standard French equivalent", async () => {
+        const translate = async text => ({ "fatigué": "tired" })[text];
+        expect(await annotateDifficultWords("Je suis tannée", "B1", translate)).toContain("<u>tannée</u></b><rt>tired</rt>");
+    });
+});

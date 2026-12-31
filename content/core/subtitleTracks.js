@@ -1,11 +1,13 @@
 /**
  * The text tracks Traditou adds to the video, one per subtitle mode. The labels are also the
- * mode names used by the popup.
+ * mode names used by the popup. "english-mode" shows only the translation, in any language: users
+ * have this name in their saved settings.
  */
 const TRACK_TEXT = {
-    "dual-mode": (french, english) => (english ? `${french}\n${english}` : french),
-    "english-mode": (french, english) => english || french,
-    "french-mode": (french) => french,
+    "dual-mode": ({ text, translation }) => (translation ? `${text}\n${translation}` : text),
+    "english-mode": ({ text, translation }) => translation ?? text,
+    "french-mode": ({ text }) => text,
+    "words-mode": ({ text, annotated }) => annotated ?? text,
 };
 
 function isTraditouTrack(track) {
@@ -48,10 +50,13 @@ export function addTracks(video, mode) {
     showTrack(video, mode);
 }
 
-// Adds the cue to each track, or updates it. `english` is null until it has been translated.
-export function setCue(video, cue, english, line) {
+/**
+ * Adds the cue to each track, or updates it. Once translated, a cue has `translation` (the whole
+ * text) and `annotated` (see annotateDifficultWords).
+ */
+export function setCue(video, cue, line) {
     for (const track of getTracks(video)) {
-        const text = TRACK_TEXT[track.label](cue.text, english);
+        const text = TRACK_TEXT[track.label](cue);
         let trackCue = track.cues.getCueById(cue.id);
         if (!trackCue) {
             trackCue = new VTTCue(cue.startTime, cue.endTime, text);

@@ -1,8 +1,10 @@
 import { flattenCues, getPlaylistOffsets, getTimeOffset, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
+import { getDefaultLanguage } from "../../languages";
+import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
 import { log } from "./logger";
 import { RollingCueMerger } from "./rollingCueMerger";
 import { addTracks, clearCues, getPlayerCues, isTrackShowing, moveCues, setCue, showTrack } from "./subtitleTracks";
-import { SubtitleTranslator } from "./translator";
+import { isPageTranslated, SubtitleTranslator } from "./translator";
 import { convertTTMLtoVTT } from "./ttmlToVtt";
 
 const DEFAULT_MODE = "dual-mode";
@@ -20,9 +22,12 @@ export class VideoPlayerAdapter {
     constructor(config) {
         this.config = config;
         this.mode = DEFAULT_MODE;
+        this.level = DEFAULT_LEVEL;
+        this.language = getDefaultLanguage();
         this.video = null;
         this.videoSrc = "";
         this.nextCueId = 0;
+        this.cues = new Map(); // cue -> span, for all cues of this episode
         this.pendingCues = new Map(); // span -> cue, for cues that aren't translated yet
         this.fetchedUrls = new Set();
         this.lastFile = Promise.resolve();
@@ -43,19 +48,23 @@ export class VideoPlayerAdapter {
     }
 
     async initialize() {
-        this.mode = (await chrome.storage.local.get("mode")).mode ?? DEFAULT_MODE;
+        const settings = await chrome.storage.local.get(["mode", "level", "language"]);
+        this.mode = settings.mode ?? DEFAULT_MODE;
+        this.level = settings.level ?? DEFAULT_LEVEL;
+        this.language = settings.language ?? this.language;
         document.head.append(this.styleElement);
         document.body.append(this.wrapper);
         this.updateStyles();
 
         chrome.runtime.onMessage.addListener(message => this.onMessage(message));
+        chrome.storage.onChanged.addListener(changes => this.onSettingsChange(changes));
         new MutationObserver(() => this.updateTracks())
             .observe(this.wrapper, { characterData: true, subtree: true, childList: true });
         new MutationObserver(() => this.onPageChange())
             .observe(document.documentElement, { childList: true, subtree: true });
 
         this.onPageChange();
-        this.translator.initialize();
+        this.translator.setLanguage(this.language);
         if (this.config.hasRollingCaptions) {
             setInterval(() => this.readRollingCaptions(), READ_CAPTIONS_INTERVAL_MS);
         }
@@ -116,20 +125,32 @@ export class VideoPlayerAdapter {
         moveCues(this.video, line);
     }
 
-    // ---------------------------------------------------------------- Messages
+    // ---------------------------------------------------------------- Settings and messages
 
     onMessage(message) {
-        if (message.type === "mode") {
-            this.setMode(message.mode);
-        } else if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
+        if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
             this.fetchSubtitles(message);
         }
     }
 
-    setMode(mode) {
-        this.mode = mode;
-        this.updateStyles();
-        if (this.video) showTrack(this.video, mode);
+    // The popup saves the settings, which reaches every open tab
+    onSettingsChange({ mode, level, language }) {
+        if (mode) {
+            this.mode = mode.newValue ?? DEFAULT_MODE;
+            this.updateStyles();
+            if (this.video) showTrack(this.video, this.mode);
+        }
+        if (level) this.level = level.newValue ?? DEFAULT_LEVEL;
+        if (language) {
+            this.language = language.newValue ?? getDefaultLanguage();
+            this.translator.clear();
+            this.translator.setLanguage(this.language);
+            for (const cue of this.cues.keys()) this.translate(cue);
+        }
+        for (const cue of this.cues.keys()) {
+            if (level || language) cue.annotated = null;
+            this.annotate(cue);
+        }
     }
 
     fetchSubtitles({ url, format }) {
@@ -188,18 +209,44 @@ export class VideoPlayerAdapter {
         if (cues.length === 0) return;
         if (!this.wrapper.isConnected) document.body.append(this.wrapper);
 
-        const newCues = new Map();
         for (const cue of cues) {
             cue.id = String(this.nextCueId++);
             const span = document.createElement("span");
             span.style.cssText = "position: absolute; width: 0; height: 0; overflow: hidden; font-size: 0;";
             span.translate = true;
-            span.textContent = cue.text;
             this.wrapper.append(span);
-            newCues.set(span, cue);
-            this.pendingCues.set(span, cue);
+            this.cues.set(cue, span);
+            this.translate(cue);
+            this.annotate(cue);
         }
-        this.translator.add(newCues);
+    }
+
+    // Translates the whole cue
+    translate(cue) {
+        const span = this.cues.get(cue);
+        cue.translation = null;
+        span.textContent = cue.text;
+        this.pendingCues.set(span, cue);
+        this.translator.add(cue, async translate => {
+            const { language } = this;
+            if (isPageTranslated()) return;
+            const translation = await translate(cue.text);
+            if (language === this.language && !isPageTranslated()) span.textContent = translation;
+        });
+    }
+
+    // Translates the difficult words of a cue, if the user wants that
+    annotate(cue) {
+        if (this.mode !== "words-mode" || cue.annotated) return;
+        this.translator.add(cue, async translate => {
+            const { level, language } = this;
+            if (this.mode !== "words-mode" || cue.annotated) return;
+            const annotated = await annotateDifficultWords(cue.text, level, translate);
+            // The settings or the episode may have changed in the meantime
+            if (level !== this.level || language !== this.language || !this.cues.has(cue)) return;
+            cue.annotated = annotated;
+            setCue(this.video, cue, this.cueLine);
+        });
     }
 
     // Runs when spans are added or translated
@@ -208,14 +255,18 @@ export class VideoPlayerAdapter {
         addTracks(this.video, this.mode);
         for (const [span, cue] of this.pendingCues) {
             const text = span.textContent.trim();
-            const english = text === cue.text ? null : text;
-            setCue(this.video, cue, english, this.cueLine);
-            if (english) this.pendingCues.delete(span);
+            if (text !== cue.text) {
+                cue.translation = text;
+                this.pendingCues.delete(span);
+            }
+            setCue(this.video, cue, this.cueLine);
         }
     }
 
     removeAllCues() {
+        this.cues.clear();
         this.pendingCues.clear();
+        this.translator.clear();
         this.fetchedUrls.clear();
         this.merger = new RollingCueMerger();
         this.wrapper.replaceChildren();
@@ -232,15 +283,24 @@ export class VideoPlayerAdapter {
     }
 
     updateStyles() {
+        // Don't use "display: none" for the site's subtitles: Tou.tv measures them before showing them,
+        // so they would stay hidden after turning Traditou off.
         // Apple devices ignore the background, it's set in their accessibility settings
         this.styleElement.textContent = `
+            video {
+                ruby-position: under;
+            }
+            video::cue(rt) {
+                font-size: 75%;
+                color: #ffd54a;
+            }
             video::cue {
                 background: transparent;
                 color: white;
                 font-weight: bold;
                 ${this.fontSize ? `font-size: ${this.fontSize}px;` : ""}
             }
-            ${this.mode === "off" ? "" : `${this.config.originalSubtitlesSelector} { display: none !important; }`}
+            ${this.mode === "off" ? "" : `${this.config.originalSubtitlesSelector} { opacity: 0 !important; }`}
         `;
     }
 }

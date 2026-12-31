@@ -10,6 +10,7 @@ import { createVideo, getShownSubtitles, installBrowser, setPlayerCaptions } fro
 jest.unstable_mockModule("../content/core/cues", () => ({ ...cues, parseVtt: async text => JSON.parse(text) }));
 const { VideoPlayerAdapter } = await import("../content/core/VideoPlayerAdapter");
 const { SubtitleTranslator } = await import("../content/core/translator");
+const { getDefaultLanguage } = await import("../languages");
 const { services } = await import("../content/services");
 
 const cue = (startTime, endTime, text) => ({ startTime, endTime, text });
@@ -19,8 +20,9 @@ let cleanUp;
 let video;
 
 // Opens a page that is playing episode 1
-async function start(hostname, savedMode) {
-    cleanUp = installBrowser({ savedMode });
+async function start(hostname, mode, level) {
+    cleanUp = installBrowser({ mode, level });
+    serve([]);
     const selector = services[hostname].originalSubtitlesSelector;
     document.body.innerHTML = `<main><div id="site-subtitles" class="${selector.slice(1)}"></div></main>`;
     video = createVideo("blob:episode-1");
@@ -29,12 +31,30 @@ async function start(hostname, savedMode) {
 }
 
 function isSiteSubtitleVisible() {
-    return getComputedStyle(document.getElementById("site-subtitles")).display !== "none";
+    return getComputedStyle(document.getElementById("site-subtitles")).opacity !== "0";
+}
+
+// Answers requests with these cues, and with the word levels
+function serve(cues) {
+    globalThis.fetch = jest.fn(async url => ({
+        ok: true,
+        text: async () => url.startsWith("chrome-extension:") ? "la est sale\n\nnappe\n\n" : JSON.stringify(cues),
+    }));
 }
 
 function loadFile(url, cues) {
-    globalThis.fetch = jest.fn(async () => ({ ok: true, text: async () => JSON.stringify(cues) }));
+    serve(cues);
     chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url, format: "vtt" });
+}
+
+async function openPopup() {
+    const popup = new DOMParser().parseFromString(readFileSync("popup.html", "utf8"), "text/html");
+    const container = document.createElement("div");
+    container.append(...popup.body.children);
+    document.body.append(container);
+    jest.resetModules();
+    await import("../settings.js");
+    await wait();
 }
 
 beforeEach(() => {
@@ -54,18 +74,9 @@ describe("popup options", () => {
         "dual-mode": ["Bonjour\n[en] Bonjour"],
         "french-mode": ["Bonjour"],
         "english-mode": ["[en] Bonjour"],
+        "words-mode": ["Bonjour"], // no difficult words
         "off": [],
     };
-
-    async function openPopup() {
-        const popup = new DOMParser().parseFromString(readFileSync("popup.html", "utf8"), "text/html");
-        const container = document.createElement("div");
-        container.append(...popup.body.children);
-        document.body.append(container);
-        jest.resetModules();
-        await import("../popup.js");
-        await wait();
-    }
 
     test.each(Object.entries(shownInMode))("%s shows the right subtitles", async (mode, expected) => {
         await start("ici.tou.tv", mode === "off" ? "dual-mode" : "off");
@@ -74,10 +85,11 @@ describe("popup options", () => {
 
         await openPopup();
         document.getElementById(mode).click();
+        await wait();
 
         expect(getShownSubtitles(video)).toEqual(expected);
         expect(isSiteSubtitleVisible()).toBe(mode === "off");
-        expect(chrome.storage.local.set).toHaveBeenCalledWith({ mode });
+        expect(await chrome.storage.local.get()).toMatchObject({ mode });
     });
 
     test.each(Object.entries(shownInMode))("%s is remembered after a reload", async (mode, expected) => {
@@ -95,16 +107,16 @@ describe("popup options", () => {
         await start("ici.tou.tv", "off");
         setPlayerCaptions(video, [cue(1, 2, "Bonjour")]);
         await wait();
-        chrome.tabs.sendMessage(1, { type: "mode", mode: "dual-mode" });
+        await chrome.storage.local.set({ mode: "dual-mode" });
         expect(getShownSubtitles(video)).toEqual(["Bonjour\n[en] Bonjour"]);
     });
 
     test("shows French until the translation is ready", async () => {
         await start("ici.tou.tv", "off");
-        chrome.tabs.sendMessage(1, { type: "mode", mode: "english-mode" });
+        await chrome.storage.local.set({ mode: "english-mode" });
         let finishTranslation;
-        jest.spyOn(SubtitleTranslator.prototype, "add").mockImplementation(spans => {
-            finishTranslation = () => spans.forEach((_, span) => { span.textContent = "Hello"; });
+        jest.spyOn(SubtitleTranslator.prototype, "add").mockImplementation((cue, task) => {
+            finishTranslation = () => task(async () => "Hello");
         });
         setPlayerCaptions(video, [cue(1, 2, "Bonjour")]);
         await wait();
@@ -112,6 +124,80 @@ describe("popup options", () => {
         finishTranslation();
         await wait();
         expect(getShownSubtitles(video)).toEqual(["Hello"]);
+    });
+});
+
+describe("difficult words", () => {
+    const text = "La nappe est sale";
+    const annotated = "La <ruby><b><u>nappe</u></b><rt>tablecloth</rt></ruby> est sale";
+
+    beforeEach(() => {
+        jest.spyOn(SubtitleTranslator.prototype, "createTranslator").mockImplementation(async function () {
+            this.translator = {
+                translate: async sentence => sentence.includes("[nappe]") ? "The [tablecloth] is dirty" : "[en]",
+            };
+        });
+    });
+
+    test("translates words above the chosen level only", async () => {
+        await start("telequebec.tv", "words-mode", "A1");
+        loadFile("https://site/1.vtt", [cue(1, 2, text)]);
+        await wait();
+        expect(getShownSubtitles(video)).toEqual([annotated]);
+        expect(isSiteSubtitleVisible()).toBe(false);
+    });
+
+    test("choosing a level in the popup turns the mode on and updates the subtitles", async () => {
+        await start("telequebec.tv", "dual-mode");
+        loadFile("https://site/1.vtt", [cue(1, 2, text)]);
+        await wait();
+
+        await openPopup();
+        const select = document.getElementById("level");
+        for (const [level, expected] of [["A1", annotated], ["C1", text], ["A1", annotated]]) {
+            select.value = level;
+            select.dispatchEvent(new Event("change"));
+            await wait();
+            expect(document.querySelector("input:checked").id).toBe("words-mode");
+            expect(getShownSubtitles(video)).toEqual([expected]);
+        }
+    });
+
+    test("still works in the next episode", async () => {
+        await start("telequebec.tv", "words-mode", "A1");
+        const nextVideo = createVideo("blob:episode-2");
+        video.replaceWith(nextVideo);
+        await wait();
+        loadFile("https://site/2.vtt", [cue(1, 2, text)]);
+        await wait();
+        expect(getShownSubtitles(nextVideo)).toEqual([annotated]);
+    });
+});
+
+describe("language", () => {
+    test("choosing another language translates the subtitles again", async () => {
+        await start("telequebec.tv");
+        loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);
+        await wait();
+
+        await openPopup();
+        const select = document.getElementById("language");
+        expect(select.value).toBe("en"); // jsdom's browser language
+        select.value = "es";
+        select.dispatchEvent(new Event("change"));
+        await wait();
+        expect(getShownSubtitles(video)).toEqual(["Un\n[es] Un"]);
+    });
+
+    test.each([
+        [["fr-CA", "es-MX", "en"], "es"],
+        [["zh-TW"], "zh-Hant"],
+        [["zh-CN"], "zh"],
+        [["nb-NO"], "no"],
+        [["fr"], "en"],
+    ])("browser languages %j give %s", (languages, expected) => {
+        jest.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+        expect(getDefaultLanguage()).toBe(expected);
     });
 });
 
