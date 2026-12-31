@@ -50,6 +50,16 @@ test("does not merge across a skip in the video", () => {
     expect(merger.add([cue(400, 401, "Au revoir")])).toEqual([{ startTime: 1, endTime: 2, text: "Bonjour" }]);
 });
 
+test("shows a line again when it comes back later", () => {
+    const merger = new RollingCueMerger();
+    merger.add([cue(25, 27, "(vibration)"), cue(28, 31, "(signal sonore)")]);
+    merger.takeDue(25);
+    expect(merger.add([cue(51, 53, "(vibration)")])).toEqual([]);
+    expect(merger.takeDue(50)).toEqual([{ startTime: 51, endTime: 53, text: "(vibration)" }]);
+    expect(merger.add([cue(60, 61, "Oui."), cue(70, 71, "Oui.")])).toEqual([{ startTime: 60, endTime: 61, text: "Oui." }]);
+    expect(merger.takeDue(70)).toEqual([{ startTime: 70, endTime: 71, text: "Oui." }]);
+});
+
 test("places cues from files that start from zero, and joins cues cut between files", () => {
     const vtt = "WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:368640\n";
     expect(getTimeOffset(vtt)).toBeCloseTo(4.096);

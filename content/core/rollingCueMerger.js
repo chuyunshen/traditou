@@ -4,7 +4,7 @@ import { getLines } from "./cues";
 const LINES_PER_SUBTITLE = 3;
 // Show an unfinished subtitle rather than wait for more lines when it is due this soon
 const SHOW_BEFORE_SECONDS = 3;
-// A bigger jump between two cues means the user has skipped to another part of the video
+// A bigger gap between two cues means a pause, or that the user has skipped to another part of the video
 const MAX_GAP_SECONDS = 2;
 const SENTENCE_END = /[.!?…]["”»)\]]*$/;
 
@@ -40,6 +40,8 @@ export class RollingCueMerger {
             const isAfterSkip = Math.abs(cue.startTime - this.endTime) > MAX_GAP_SECONDS;
             const isNextSentence = SENTENCE_END.test(this.lines.at(-1)) && !this.repeatsLines(cue);
             if (isComplete || isAfterSkip || isNextSentence) subtitles.push(...this.flush());
+            // The same words said again later are not a repeated line
+            if (isAfterSkip) this.previousLines = [];
 
             if (this.lines.length === 0 && !hasNewLines && !isAfterSkip) {
                 // Its subtitle was already shown early, so keep showing it

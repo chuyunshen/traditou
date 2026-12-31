@@ -141,6 +141,7 @@ Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar.
 In `docs/store/`, as PNG files without transparency:
 
 - **Screenshots** (1280 × 800), in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`, `4-options`
+- **Localized screenshots**: the same four for English and French. For Spanish, the four in `docs/store/es/`, which show Spanish translations.
 - **Small promo tile** (440 × 280): `small-promo-tile`
 - **Marquee promo tile** (1400 × 560): `marquee-promo-tile`
 
