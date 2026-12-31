@@ -127,7 +127,6 @@ h4 {
 
 #popup-body {
     font-size: 16px;
-    height:500px; 
     width: 350px; 
     margin: 20px;
     /* font-family: 'Noto Serif SC', serif; */
@@ -163,7 +162,7 @@ h4 {
   .radio-label {
     position: relative;
     display: inline-block;
-    margin: 8px;
+    margin: 8px 0;
   }
   @media (max-width: 48em) {
     .radio-label {
@@ -214,12 +213,7 @@ h4 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-  }
-
-  #level {
-    width: 100%;
-    max-width: none;
+    justify-content: center;
   }
 
   #language-setting {
@@ -234,8 +228,10 @@ h4 {
     font: inherit;
     color: inherit;
     background-color: white;
-    padding: 2px 5px;
-    max-width: 125px;
+    width: 100%;
+    /* Makes up for the arrow on the right, so that the text is centered */
+    padding: 2px 5px 2px 13px;
+    text-align: center;
   }
 
   .setting select:hover:enabled {
@@ -251,24 +247,23 @@ h4 {
     text-align: center;
   }
 
-  /* A tag on the upper right corner of a new option */
+  /* A handwritten "new" at the upper right corner of a new option */
   .has-new {
     position: relative;
-    display: inline-block;
+    width: 100%;
   }
 
   .new-tag {
     position: absolute;
     z-index: 1;
-    top: -9px;
-    right: -14px;
-    padding: 0 7px;
-    font-size: 13px;
-    font-weight: bold;
-    line-height: 18px;
-    color: white;
-    background-color: #AF7835;
-    border-radius: 5px;
+    top: -15px;
+    left: calc(100% - 4px);
+    padding: 0 3px 1px;
+    font: 700 23px/1 "Caveat", cursive;
+    color: #af7835;
+    border-bottom: 2px solid #af7835;
+    border-radius: 0 0 40% 60%;
+    transform: rotate(-3deg);
     pointer-events: none;
   }
 
@@ -279,6 +274,12 @@ h4 {
     text-align: center; 
     padding-top: 0;
     font-family: "maler";
+  }
+
+  #popup-body #footer {
+    margin-top: 12px;
+    margin-bottom: 0;
+    padding-bottom: 6px;
   }
 
   #title-url {
