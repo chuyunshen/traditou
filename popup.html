@@ -23,9 +23,10 @@
         <label class='radio-label'>
             <input name="mode" type='radio' id='words-mode'>
             <span class='inner-label'>Original + difficult words</span>
+            <span class="new-label">new</span>
         </label>
-        <div id="level-setting">
-          <label for="level">My French level:</label>
+        <div class="setting" id="level-setting">
+          <label for="level">My French level</label>
           <select id="level">
             <option>A1</option>
             <option>A2</option>
@@ -33,7 +34,7 @@
             <option>B2</option>
             <option>C1</option>
           </select>
-          <div id="level-help" class="setting-help">Only words above your level are translated. Between two levels? Choose the lower one.</div>
+          <div id="level-help" class="setting-help">Translates words above your level</div>
         </div>
         <label class='radio-label'>
             <input name="mode" type='radio' id='french-mode'>
@@ -47,10 +48,11 @@
             <input name="mode" type='radio' id='off'>
             <span class='inner-label'>Turn Traditou off</span>
         </label>
-        <div id="language-setting">
-          <label for="language">Translate to:</label>
+        <div class="setting" id="language-setting">
+          <label for="language">Translate to</label>
           <select id="language"></select>
-          <div class="setting-help">If subtitles stay in French after changing this, click on the video page once.</div>
+          <span class="new-label">new</span>
+          <div class="setting-help">Still in French? Click the video page</div>
         </div>
       </div>
     </div>

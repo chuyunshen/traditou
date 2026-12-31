@@ -1,14 +1,15 @@
 {
   "devDependencies": {
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0"
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2"
   },
   "scripts": {
     "build": "rollup -c",
+    "package": "rm -f traditou.zip && zip -qr traditou.zip manifest.json background.js settings.js languages.js popup.html info.html update.html style.css dist data fonts icons screenshots -x '*.DS_Store'",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "type": "module",
   "dependencies": {
-    "rollup": "^4.9.1"
+    "rollup": "^5.2.1"
   }
 }

@@ -137,8 +137,8 @@ h4 {
   .radio-group-wrapper {
     display: flex;
     min-height: 200px;
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 5px;
+    margin-bottom: 5px;
   }
   
   .radio-group {
@@ -168,7 +168,7 @@ h4 {
   @media (max-width: 48em) {
     .radio-label {
       display: block;
-      margin: 10px 0;
+      margin: 7px 0;
     }
   }
   .radio-label input {
@@ -177,6 +177,7 @@ h4 {
   }
   .radio-label .inner-label {
     position: relative;
+    font-size: 16px;
     display: inline-block;
   }
   
@@ -205,15 +206,59 @@ h4 {
     text-align: center;
   }
 
-  #level-setting, #language-setting {
+  .setting {
+    position: relative;
     width: 210px;
-    margin: 0 8px 8px;
-    text-align: center;
+    margin: 0 0 4px;
+    font-size: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #language-setting {
+    margin-top: 14px;
+  }
+
+  .setting[hidden] {
+    display: none;
+  }
+
+  .setting select {
+    font: inherit;
+    color: inherit;
+    background-color: white;
+    padding: 2px 5px;
+    max-width: 125px;
+  }
+
+  .setting select:hover:enabled {
+    background-color: black;
+    color: white;
+    cursor: pointer;
   }
 
   .setting-help {
+    width: 100%;
     font-size: 14px;
     color: grey;
+    text-align: center;
+  }
+
+  .wrapper .setting, .wrapper .radio-label {
+    margin-left: 8px;
+  }
+
+  /* To the right of an option */
+  .new-label {
+    position: absolute;
+    top: 3px;
+    left: calc(100% + 10px);
+    font-size: 15px;
+    font-style: italic;
+    line-height: 20px;
+    background: linear-gradient(transparent 60%, #e3ded6 60%);
   }
 
   #popup-title {
@@ -221,7 +266,7 @@ h4 {
     display: block; 
     margin: 0 auto; 
     text-align: center; 
-    padding-top:15px;
+    padding-top: 0;
     font-family: "maler";
   }
 
@@ -230,7 +275,7 @@ h4 {
   }
 
   #learn-more {
-    margin-bottom: 30px;
+    margin-bottom: 14px;
   }
 
   #table-of-contents {
@@ -347,6 +392,13 @@ white-space: normal;
 
 #main-gif {
   width: 1000px;
+}
+
+.screenshot {
+  width: 700px;
+  max-width: 100%;
+  margin: 10px 0 30px;
+  border-radius: 5px;
 }
 
 @media (max-width: 1000px){

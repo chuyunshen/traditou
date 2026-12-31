@@ -3,12 +3,14 @@ import { getDefaultLanguage } from "../../languages";
 import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
 import { log } from "./logger";
 import { RollingCueMerger } from "./rollingCueMerger";
-import { addTracks, clearCues, getPlayerCues, isTrackShowing, moveCues, setCue, showTrack } from "./subtitleTracks";
+import { addTracks, clearCues, getPlayerCues, isTrackShowing, setCue, showTrack } from "./subtitleTracks";
 import { isPageTranslated, SubtitleTranslator } from "./translator";
 import { convertTTMLtoVTT } from "./ttmlToVtt";
 
 const DEFAULT_MODE = "dual-mode";
 const READ_CAPTIONS_INTERVAL_MS = 500;
+// Keeps the subtitles off the bottom edge of the video
+const BOTTOM_MARGIN = "5%";
 
 /**
  * Adds translated subtitles to a streaming site's video player. What differs between sites is in
@@ -33,7 +35,7 @@ export class VideoPlayerAdapter {
         this.lastFile = Promise.resolve();
         this.playlistOffsets = new Map();
         this.merger = new RollingCueMerger();
-        this.cueLine = "auto";
+        this.areControlsShown = false;
         this.fontSize = null;
 
         this.wrapper = document.createElement("div");
@@ -90,11 +92,13 @@ export class VideoPlayerAdapter {
             this.videoSrc = video.currentSrc;
         }
 
-        const controlBar = document.querySelector(this.config.controlBarSelector);
+        const { controlBarSelector } = this.config;
+        const controlBar = controlBarSelector && document.querySelector(controlBarSelector);
         if (controlBar && controlBar !== this.controlBar) {
             this.controlBar = controlBar;
             this.controlBarObserver.disconnect();
             this.controlBarObserver.observe(controlBar, { attributes: true, attributeFilter: ["class"] });
+            this.onControlBarChange();
         }
     }
 
@@ -111,18 +115,10 @@ export class VideoPlayerAdapter {
 
     // Move the subtitles up while the player's controls are visible
     onControlBarChange() {
-        const { classList } = this.controlBar;
-        if (classList.contains(this.config.controlsShownClass)) {
-            this.setCueLine(this.config.lineAboveControls);
-        } else if (classList.contains(this.config.controlsHiddenClass) && !this.video.paused) {
-            this.setCueLine("auto");
-        }
-    }
-
-    setCueLine(line) {
-        if (line === this.cueLine) return;
-        this.cueLine = line;
-        moveCues(this.video, line);
+        const areControlsShown = !this.controlBar.classList.contains(this.config.controlsHiddenClass);
+        if (areControlsShown === this.areControlsShown) return;
+        this.areControlsShown = areControlsShown;
+        this.updateStyles();
     }
 
     // ---------------------------------------------------------------- Settings and messages
@@ -245,7 +241,7 @@ export class VideoPlayerAdapter {
             // The settings or the episode may have changed in the meantime
             if (level !== this.level || language !== this.language || !this.cues.has(cue)) return;
             cue.annotated = annotated;
-            setCue(this.video, cue, this.cueLine);
+            setCue(this.video, cue);
         });
     }
 
@@ -259,7 +255,7 @@ export class VideoPlayerAdapter {
                 cue.translation = text;
                 this.pendingCues.delete(span);
             }
-            setCue(this.video, cue, this.cueLine);
+            setCue(this.video, cue);
         }
     }
 
@@ -290,8 +286,11 @@ export class VideoPlayerAdapter {
             video {
                 ruby-position: under;
             }
+            video::-webkit-media-text-track-container {
+                transform: translateY(-${this.areControlsShown ? `${this.config.controlsHeight}px` : BOTTOM_MARGIN});
+            }
             video::cue(rt) {
-                font-size: 75%;
+                font-size: 85%;
                 color: #ffd54a;
             }
             video::cue {

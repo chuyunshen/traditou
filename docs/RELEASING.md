@@ -1,0 +1,44 @@
+# Releasing Traditou
+
+## 1. Test
+
+Run `npm test`. It covers the options, languages, difficult words, episode changes and subtitle position with a simulated player.
+
+Then check on Télé-Québec, Tou.tv and TV5+, because the sites change without notice:
+
+- [ ] Each option in the popup shows the right subtitles.
+- [ ] "Turn Traditou off" brings back the site's own subtitles.
+- [ ] The options are kept after reloading the page.
+- [ ] Changing the level or the language updates the subtitles that are on the screen.
+- [ ] Subtitles appear at the same time as the site's own, also after skipping ahead and after an ad.
+- [ ] Next episode: let an episode end, or use the player's next button. The new episode has translated subtitles, and none from the previous one. On TV5+, also close the player and open another episode.
+- [ ] Position: subtitles don't touch the bottom of the screen, and stay above the player's controls when these are visible.
+- [ ] Tou.tv: subtitles also work when the site's own are turned off.
+- [ ] With an ad blocker (uBlock Origin Lite).
+- [ ] In each browser: Chrome, Edge and Chromium.
+
+Never click on ads while testing. Some shows have no subtitles, for example Mystery Road: les origines on Tou.tv.
+
+## 2. Update the text and images
+
+- [ ] `version` in `manifest.json`
+- [ ] `update.html`: what is new
+- [ ] `info.html`: the instructions still match the extension
+- [ ] `screenshots/`: use shows with beautiful scenery, like L'Australie vue du ciel on Télé-Québec. Avoid player controls and cookie banners.
+- [ ] The text in [STORE_LISTING.md](STORE_LISTING.md)
+
+## 3. Publish
+
+```
+npm install
+npm run build
+npm run package
+```
+
+Upload `traditou.zip` in the [Chrome Web Store dashboard](https://chrome.google.com/webstore/devconsole).
+
+If `permissions` or `host_permissions` changed, Chrome may turn the extension off until the user accepts the new ones. Mention it in the description of the release.
+
+## Between releases
+
+Sites change without notice, so Traditou can stop working at any time. Once a month, play one episode on each site, and look at the reviews in the Web Store dashboard.

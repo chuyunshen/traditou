@@ -3,9 +3,8 @@
  *
  * originalSubtitlesSelector  the site's own subtitles, hidden while Traditou is on
  * controlBarSelector         element whose class changes when the player's controls show or hide
- * controlsShownClass         class it has while the controls are visible
- * controlsHiddenClass        class it has while they are hidden
- * lineAboveControls          subtitle line that is clear of the controls, counted from the bottom
+ * controlsHiddenClass        class it has while the controls are hidden
+ * controlsHeight             height of the controls in pixels, to keep the subtitles above them
  * hasRollingCaptions         cues repeat the previous lines (see RollingCueMerger)
  * hasEmbeddedCaptions        captions are inside the video, there are no subtitle files
  * timesRestartInEachFile     subtitles are cut into short files, see getTimeOffset
@@ -13,33 +12,28 @@
 export const services = {
     "telequebec.tv": {
         originalSubtitlesSelector: ".vjs-text-track-display",
-        controlBarSelector: "video-js",
-        controlsShownClass: "vjs-user-active",
-        controlsHiddenClass: "vjs-user-inactive",
-        lineAboveControls: -5,
+        controlBarSelector: "[class*='--gutter-y'][class*='from-black']",
+        controlsHiddenClass: "opacity-0",
+        controlsHeight: 110,
         hasRollingCaptions: true,
     },
     "ici.tou.tv": {
         originalSubtitlesSelector: ".rc-cues-container",
         controlBarSelector: ".rcplayer-bottom-controller",
-        controlsShownClass: "rcplayer-show",
         controlsHiddenClass: "rcplayer-hidden",
-        lineAboveControls: -6,
+        controlsHeight: 100,
         hasRollingCaptions: true,
         hasEmbeddedCaptions: true,
     },
     "www.tv5plus.ca": {
         originalSubtitlesSelector: ".bmpui-ui-subtitle-label",
         controlBarSelector: ".bmpui-ui-uicontainer",
-        controlsShownClass: "bmpui-controls-shown",
         controlsHiddenClass: "bmpui-controls-hidden",
-        lineAboveControls: -5,
+        controlsHeight: 95,
         hasRollingCaptions: true,
         timesRestartInEachFile: true,
     },
     "www.primevideo.com": {
         originalSubtitlesSelector: ".atvwebplayersdk-captions-overlay",
-        controlBarSelector: ".atvwebplayersdk-overlays-container",
-        lineAboveControls: -6,
     },
 };

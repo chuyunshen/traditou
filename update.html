@@ -1,6 +1,8 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="UTF-8">
+    <title>Traditou</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300&display=swap">
@@ -18,8 +20,9 @@
       <div class="text-wrapper" id="faq">
         <h3 id="intro">What's new?</h3>
         <p><b>Translate only the difficult words.</b> Choose your French level, and only the words above it are translated, right under the word.</p>
-        <p><b>Automatic translation.</b> You no longer need to translate the page yourself: on Chrome 138 and later, Traditou translates the subtitles automatically.</p>
-        <p><b>TeleQuebec, Tou.tv, and TV5Plus work again,</b> also when you continue to the next episode.</p>
+        <img class="screenshot" src="screenshots/difficult-words.jpg" alt="A subtitle with a translated difficult word">
+        <p><b>Automatic translation.</b> You no longer need to translate the page yourself: on Chrome 138 and later, Traditou translates the subtitles automatically, into the language you choose.</p>
+        <p><b>TeleQuebec, Tou.tv, and TV5Plus work again,</b> also when you continue to the next episode. Subtitles stay above the video controls and off the edge of the screen.</p>
         <p>Noovo is now part of Crave, which is not supported.</p>
       </div>
       <div class="text-wrapper" id="settings">
@@ -34,9 +37,10 @@
         <label class='radio-label'>
             <input name="mode" type='radio' id='words-mode'>
             <span class='inner-label'>Original + difficult words</span>
+            <span class="new-label">new</span>
         </label>
-        <div id="level-setting">
-          <label for="level">My French level:</label>
+        <div class="setting" id="level-setting">
+          <label for="level">My French level</label>
           <select id="level">
             <option>A1</option>
             <option>A2</option>
@@ -44,7 +48,7 @@
             <option>B2</option>
             <option>C1</option>
           </select>
-          <div id="level-help" class="setting-help">Only words above your level are translated. Between two levels? Choose the lower one.</div>
+          <div id="level-help" class="setting-help">Translates words above your level</div>
         </div>
         <label class='radio-label'>
             <input name="mode" type='radio' id='french-mode'>
@@ -58,10 +62,11 @@
             <input name="mode" type='radio' id='off'>
             <span class='inner-label'>Turn Traditou off</span>
         </label>
-        <div id="language-setting">
-          <label for="language">Translate to:</label>
+        <div class="setting" id="language-setting">
+          <label for="language">Translate to</label>
           <select id="language"></select>
-          <div class="setting-help">If subtitles stay in French after changing this, click on the video page once.</div>
+          <span class="new-label">new</span>
+          <div class="setting-help">Still in French? Click the video page</div>
         </div>
       </div>
     </div>

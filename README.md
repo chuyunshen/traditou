@@ -1,84 +1,64 @@
 # Traditou
 
-Find it on the <a href="https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">Chrome Web Store</a>.
+Learn French with the shows you watch. Traditou shows the French subtitles of streaming websites together with a translation, or translates only the words that are difficult for your level.
 
-It reads the original subtitles of the website and displays them along with auto-translated subtitles on the bottom. Translation is done by Chrome itself (version 138 and later), or by Google Translate if you translate the page.
+Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob).
 
-This extension can be used with a number of streaming websites: [Prime Video](https://primevideo.com), [Tou.tv](https://ici.tou.tv/), [TeleQuebec](https://telequebec.tv/), [TV5Plus](https://www.tv5plus.ca) with the goal of language learning in mind.
+![French subtitles with their English translation](screenshots/translated-subtitles.jpg)
 
-Noovo.ca is now part of Crave, which is not supported.
+![A subtitle with a translated difficult word](screenshots/difficult-words.jpg)
 
-Traditou not only matches words closely, it also transforms TV-style rolling captions (which are visually difficult to follow) into more readable streaming service style subtitles.
+### Features
 
-<img src="https://imgur.com/R6AOQa5.png">
-<img src="https://imgur.com/nTPqK7e.gif" style="margin-left:20px">
+- **Original + translated subtitles**, only one of the two, or **only the difficult words** translated, for French levels A1 to C1.
+- Translates automatically into more than 30 languages. Translation happens on your computer.
+- Turns TV-style rolling captions, which are difficult to follow, into subtitles that are easier to read.
+- Free and open source.
 
-### Quick Start
+### Where it works
+
+| Website | |
+| --- | --- |
+| [Tou.tv](https://ici.tou.tv/) | Works |
+| [TeleQuebec](https://telequebec.tv/) | Works |
+| [TV5Plus](https://www.tv5plus.ca) | Works |
+| [Prime Video](https://primevideo.com) | Not tested recently |
+
+Noovo is now part of Crave, which is not supported.
+
+| Browser | |
+| --- | --- |
+| Chrome 138 or later | Works |
+| Older Chrome | Translate the page with Google Translate. Translating only difficult words isn't possible. |
+| Edge | Subtitles work. Automatic translation failed in our test (Edge 150 on a Mac, where Edge's own translator didn't start). Translating the page may work instead. |
+| Chromium | The websites themselves can't play their videos in it. |
+
+It also works with an ad blocker (tested with uBlock Origin Lite).
+
+### Quick start
+
 ```
-cd traditou
-```
-To install all the dependencies, simply do
- ```
 npm install
-```
-
-To compile the content script:
-
-```
 npm run build
-```
-
-To run the tests:
-
-```
 npm test
 ```
 
-To test the extension locally, go to Chrome extensions -> Manage Extensions -> Load unpacked.
+To try it, open `chrome://extensions`, turn on Developer mode, select "Load unpacked" and choose this folder.
 
-Prepare for another Chrome Web Store release:
-First cd out of the traditou directory and then
-```
-rm traditou.zip & zip -r traditou.zip traditou  -x "**/node_modules/*" -x "**/.git/*" -x "**/.DS_Store" -x "**/content/*" -x "**/tests/*" -x "**/package.json" -x "**/package-lock.json" -x "**/.gitignore" -x "**/rollup.config.js" -x "**/images/*"
-```
+### Documentation
 
-### How it works
+- [How Traditou works](docs/ARCHITECTURE.md), and how to add a website
+- [Testing and releasing](docs/RELEASING.md)
+- [Chrome Web Store text](docs/STORE_LISTING.md)
 
-1. `background.js` notices subtitle files being loaded and tells the page. Tou.tv has no subtitle files, so the captions are read from its player instead.
-2. `rollingCueMerger.js` merges rolling captions into subtitles that don't repeat.
-3. Each subtitle goes into a hidden `<span>`, which `translator.js` or Google Translate translates.
-4. `subtitleTracks.js` shows the result on the video. `VideoPlayerAdapter.js` connects all of this.
+### Ideas
 
-To add a website, describe its player in `content/services.js`, then add its address to `content_scripts` and the server its subtitles come from to `host_permissions` in `manifest.json`.
+- Test Prime Video again
+- Turn on the website's own subtitles automatically
+- Different colours for the French and translated subtitles
+- French version of the instructions
+- Dark mode for the popup and the instructions
 
-### TODO list
+### Credits
 
-- Add instructions for Windows and Linux for adjusting subtitle appearances in settings
-- Add comments to code
-- Make the subtitle button always enabled, so subtitles will be sent from the server
-- Test on Chromium
-- Look into differentiating French and English subtitle colours
-- Translate the info page to french
-- Dark mode for the popup panel and the info page
-- Tooltips for select options on the popup
-
-### Testing steps before new release:
-
-`npm test` covers the popup options and episode changes with a simulated player. The websites change over time, so also check these on Télé-Québec, Tou.tv and TV5+:
-
-- Each popup option shows the right subtitles. "Turn Traditou off" brings back the website's own subtitles.
-- The chosen option is kept after reloading the page.
-- Subtitles appear at the same time as the website's own (compare by turning Traditou off), also after skipping ahead and after an ad.
-- Next episode: let an episode end, or use the player's next button. The new episode has translated subtitles, and none from the previous one. On TV5+, also close the player and open another episode.
-- Tou.tv: subtitles also work when the website's own are turned off.
-- Test on Chrome, Edge, and Chromium.
-
-How each website changes episode, as of December 2026:
-
-| Website | Next episode | Ads |
-| --- | --- | --- |
-| Télé-Québec | new `<video>` | part of the video, so subtitle times have to be shifted |
-| Tou.tv | same `<video>`, new source | |
-| TV5+ | new `<video>` | separate `<video title="Advertisement">` |
-
-Built-in translation needs one click on the page the first time, to download the language model. Some shows have no subtitles at all, for example Mystery Road: les origines on Tou.tv.
+Word frequencies are from [Lexique 3.83](http://www.lexique.org) by Boris New and Christophe Pallier, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `data/wordLevels.txt` is derived from it and has the same license.

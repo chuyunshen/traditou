@@ -20,8 +20,9 @@ let cleanUp;
 let video;
 
 // Opens a page that is playing episode 1
-async function start(hostname, mode, level) {
+async function start(hostname, mode, level, { hasTranslator = true } = {}) {
     cleanUp = installBrowser({ mode, level });
+    if (!hasTranslator) delete globalThis.Translator;
     serve([]);
     const selector = services[hostname].originalSubtitlesSelector;
     document.body.innerHTML = `<main><div id="site-subtitles" class="${selector.slice(1)}"></div></main>`;
@@ -171,6 +172,53 @@ describe("difficult words", () => {
         loadFile("https://site/2.vtt", [cue(1, 2, text)]);
         await wait();
         expect(getShownSubtitles(nextVideo)).toEqual([annotated]);
+    });
+});
+
+describe("browsers without built-in translation", () => {
+    test("shows what Google Translate makes of the page", async () => {
+        await start("telequebec.tv", "dual-mode", "B1", { hasTranslator: false });
+        loadFile("https://site/1.vtt", [cue(1, 2, "Bonjour")]);
+        await wait();
+        expect(getShownSubtitles(video)).toEqual(["Bonjour"]);
+
+        document.documentElement.className = "translated-ltr";
+        document.querySelector("#invisible-translate-wrapper span").innerHTML = "<font><font>Hello</font></font>";
+        await wait();
+        document.documentElement.className = "";
+        expect(getShownSubtitles(video)).toEqual(["Bonjour\nHello"]);
+    });
+
+    test("the popup turns off the options that need it", async () => {
+        await start("telequebec.tv", "dual-mode", "B1", { hasTranslator: false });
+        await openPopup();
+        expect(document.getElementById("words-mode").disabled).toBe(true);
+        expect(document.getElementById("level").disabled).toBe(true);
+        expect(document.getElementById("language-setting").hidden).toBe(true);
+        expect(document.getElementById("dual-mode").disabled).toBe(false);
+    });
+});
+
+describe("subtitle position", () => {
+    const getBottom = () => document.head.textContent.match(/translateY\(-(.*?)\)/)[1];
+
+    test("stays off the bottom edge, and above the controls while they are visible", async () => {
+        await start("ici.tou.tv");
+        expect(getBottom()).toBe("5%");
+
+        const controls = document.createElement("div");
+        controls.className = "rcplayer-bottom-controller rcplayer-hidden";
+        document.body.append(controls);
+        await wait();
+        expect(getBottom()).toBe("5%");
+
+        controls.classList.replace("rcplayer-hidden", "rcplayer-show");
+        await wait();
+        expect(getBottom()).toBe("100px");
+
+        controls.classList.replace("rcplayer-show", "rcplayer-hidden");
+        await wait();
+        expect(getBottom()).toBe("5%");
     });
 });
 

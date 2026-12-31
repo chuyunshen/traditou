@@ -54,24 +54,17 @@ export function addTracks(video, mode) {
  * Adds the cue to each track, or updates it. Once translated, a cue has `translation` (the whole
  * text) and `annotated` (see annotateDifficultWords).
  */
-export function setCue(video, cue, line) {
+export function setCue(video, cue) {
     for (const track of getTracks(video)) {
         const text = TRACK_TEXT[track.label](cue);
         let trackCue = track.cues.getCueById(cue.id);
         if (!trackCue) {
             trackCue = new VTTCue(cue.startTime, cue.endTime, text);
             trackCue.id = cue.id;
-            trackCue.line = line;
             track.addCue(trackCue);
         } else if (trackCue.text !== text) {
             trackCue.text = text;
         }
-    }
-}
-
-export function moveCues(video, line) {
-    for (const track of getTracks(video)) {
-        for (const cue of track.cues) cue.line = line;
     }
 }
 
