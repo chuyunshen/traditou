@@ -1,4 +1,5 @@
 import { annotateDifficultWords } from "./content/core/difficultWords";
+import { EXAMPLE, translateExample } from "./example";
 import { getDefaultLanguage, LANGUAGES, SOURCE_LANGUAGE } from "./languages";
 
 /**
@@ -46,32 +47,12 @@ const getMode = () => document.querySelector("input[name=mode]:checked").id;
 
 // ---------------------------------------------------------------- Preview
 
-// Its words are of different levels, so that it changes with the level
-const EXAMPLE = "La brume effleure la vallée qui sommeille";
-// Shown at once, without waiting for the built-in translator
-const EXAMPLE_IN_ENGLISH = {
-    [EXAMPLE]: "The mist brushes the slumbering valley",
-    brume: "mist",
-    effleure: "brushes",
-    qui: "that",
-    sommeille: "slumbers",
-    vallée: "valley",
-};
-const translators = { en: async text => EXAMPLE_IN_ENGLISH[text] ?? "" };
-
-async function loadTranslator(targetLanguage) {
-    if (translators[targetLanguage]) return;
-    const languages = { sourceLanguage: SOURCE_LANGUAGE, targetLanguage };
-    // Chrome only downloads a language after a click
-    if (await Translator.availability(languages) !== "available" && !navigator.userActivation?.isActive) return;
-    const translator = await Translator.create(languages);
-    translators[targetLanguage] = text => translator.translate(text);
-}
-
-async function getExample(mode, translate) {
+async function getExample() {
+    const mode = getMode();
     if (!power.checked || mode === "french-mode") return EXAMPLE;
-    if (mode === "words-mode") return translate ? annotateDifficultWords(EXAMPLE, level.value, translate) : EXAMPLE;
-    const translation = translate ? await translate(EXAMPLE) : "…";
+    const translate = async text => translateExample(text, language.value || "en");
+    if (mode === "words-mode") return annotateDifficultWords(EXAMPLE, level.value, translate);
+    const translation = await translate(EXAMPLE);
     return mode === "dual-mode" ? `${EXAMPLE}<br>${translation}` : translation;
 }
 
@@ -79,15 +60,9 @@ let lastPreview = 0;
 
 async function showPreview() {
     const preview = ++lastPreview;
-    const target = language.value || "en";
-    const show = async () => {
-        const example = await getExample(getMode(), translators[target]);
-        if (preview === lastPreview) document.getElementById("preview").innerHTML = example;
-    };
-    await show();
-    if (translators[target]) return;
-    await loadTranslator(target);
-    await show();
+    const example = await getExample();
+    // The options may have changed again in the meantime
+    if (preview === lastPreview) document.getElementById("preview").innerHTML = example;
 }
 
 // ---------------------------------------------------------------- Options
@@ -157,6 +132,8 @@ level.addEventListener("change", () => {
 language.addEventListener("change", () => {
     chrome.storage.local.set({ language: language.value });
     update();
+    // Chrome downloads a language the first time it's used. Starting now makes it ready for the videos.
+    Translator.create({ sourceLanguage: SOURCE_LANGUAGE, targetLanguage: language.value }).catch(() => {});
 });
 
 showSettings();

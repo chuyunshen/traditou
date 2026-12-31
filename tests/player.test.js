@@ -140,12 +140,17 @@ describe("popup options", () => {
         await wait();
         expect(document.getElementById("power").checked).toBe(true);
         expect(getPreview()).toContain("<u>effleure</u></b><rt>brushes</rt>");
-        const language = document.getElementById("language");
-        language.value = "es";
-        language.dispatchEvent(new Event("change"));
         document.getElementById("dual-mode").click();
-        await wait();
-        expect(getPreview()).toBe(`${french}<br>[es] ${french}`);
+        const language = document.getElementById("language");
+        const previews = new Set();
+        for (const { value } of language.options) {
+            language.value = value;
+            language.dispatchEvent(new Event("change"));
+            await wait();
+            previews.add(getPreview());
+            if (value === "es") expect(getPreview()).toBe(`${french}<br>La bruma roza el valle que dormita`);
+        }
+        expect(previews.size).toBe(language.options.length);
     });
 
     test("shows subtitles that arrived while Traditou was off", async () => {

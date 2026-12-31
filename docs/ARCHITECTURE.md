@@ -43,6 +43,7 @@ flowchart TD
 | `content/core/reviewRequest.js` | Asks for a review once, after five episodes. |
 | `languages.js` | Languages to translate to. Shared by the popup and the pages. |
 | `settings.js` | The options and their preview, on the popup, the welcome page and the update page. |
+| `example.js` | The example in the preview, translated to every language. |
 | `_locales/` | The name and summary in the Web Store, in English, French and Spanish. |
 | `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js`. |
 
