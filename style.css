@@ -125,132 +125,200 @@ h4 {
 
 
 
+/* Chrome shows at most 600px of a popup without scrolling */
 #popup-body {
-    font-size: 16px;
-    width: 350px; 
-    margin: 40px;
-    /* font-family: 'Noto Serif SC', serif; */
-    font-family: 'Crimson Text', serif;
-  }
-  
-  .radio-group-wrapper {
-    display: flex;
-    min-height: 200px;
-    margin-top: 5px;
-    margin-bottom: 5px;
-  }
-  
-  .radio-group {
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-  }
-  @media (max-width: 48em) {
-    .radio-group {
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-    }
-  }
-  
-  .radio-group-label {
-    display: block;
-    width: 100%;
-    margin: 10px 0;
-  }
-  
-  .radio-label {
-    position: relative;
-    display: inline-block;
-    margin: 8px 0;
-  }
-  @media (max-width: 48em) {
-    .radio-label {
-      display: block;
-      margin: 7px 0;
-    }
-  }
-  .radio-label input {
-    opacity: 0;
-    position: absolute;
-  }
-  .radio-label .inner-label {
-    position: relative;
-    font-size: 16px;
-    display: inline-block;
-  }
-  
- .radio-label input:hover ~ .inner-label {
-    background-color: black;
-    color: white;
-    cursor: pointer; 
-    outline-color: black;
-  }
-  .radio-label input:checked ~ .inner-label {
-    background-color: black;
-    color: white;  
-    outline-color: black;
-  }
+  width: 316px;
+  margin: 36px 42px 32px;
+  font-family: "Crimson Text", serif;
+  font-size: 17px;
+}
 
- .inner-label {
-    border-radius: 5px;
-    outline-width: 1px;
-    outline-style: solid;
-    padding-left: 5px;
-    padding-right: 5px;
-    padding-top: 3px;
-    padding-bottom: 3px;
-    outline-color: grey;
-    width: 200px;
-    text-align: center;
-  }
+#popup-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 16px;
+}
 
-  .setting {
-    position: relative;
-    width: 210px;
-    margin: 0 0 4px;
-    font-size: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-  }
+/* The options, see settings.js */
+#options {
+  width: 316px;
+  font-size: 17px;
+}
 
-  #language-setting {
-    margin-bottom: 14px;
-  }
+#options.card {
+  padding: 28px 42px 36px;
+}
 
-  .setting[hidden] {
-    display: none;
-  }
+.options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
 
-  .setting select {
-    font: inherit;
-    color: inherit;
-    background-color: white;
-    width: 100%;
-    /* Makes up for the arrow on the right, so that the text is centered */
-    padding: 2px 5px 2px 13px;
-    text-align: center;
-  }
+.options-title {
+  font: 27px "maler";
+  text-decoration: none;
+}
 
-  .setting select:hover:enabled {
-    background-color: black;
-    color: white;
-    cursor: pointer;
-  }
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background-color: #b9b4ab;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
 
-  .setting-help {
-    width: 100%;
-    font-size: 14px;
-    color: grey;
-    text-align: center;
-  }
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background-color: white;
+  border-radius: 50%;
+  transition: left 0.15s;
+}
+
+.switch:checked {
+  background-color: black;
+}
+
+.switch:checked::after {
+  left: 23px;
+}
+
+.options-body {
+  transition: opacity 0.15s;
+}
+
+.is-off .options-body {
+  opacity: 0.4;
+}
+
+.preview {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 92px;
+  margin-bottom: 14px;
+  background: url("screenshots/preview.jpg") center / cover;
+  border-radius: 8px;
+}
+
+/* Like the subtitles on a video */
+#preview {
+  height: 34px;
+  margin-bottom: 8px;
+  font: bold 14px/17px Helvetica, Arial, sans-serif;
+  color: white;
+  text-align: center;
+  text-shadow: 0 0 3px black, 0 0 3px black;
+  ruby-position: under;
+  ruby-align: center;
+}
+
+#preview rt {
+  font-size: 12px;
+  color: #ffd54a;
+}
+
+.options-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  color: #777;
+}
+
+#language {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 5px 9px;
+}
+
+#options select {
+  font: inherit;
+  color: inherit;
+  background-color: white;
+  cursor: pointer;
+}
+
+.modes > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid #b9b4ab;
+  border-bottom-width: 0;
+}
+
+.modes > [hidden] {
+  display: none;
+}
+
+.modes > :first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.modes > :last-child {
+  border-bottom-width: 1px;
+  border-radius: 0 0 6px 6px;
+}
+
+.modes > label {
+  cursor: pointer;
+}
+
+.modes > label:hover {
+  background-color: #f1ede6;
+}
+
+.modes > label:has(:checked) {
+  color: white;
+  background-color: black;
+  border-color: black;
+}
+
+.modes > label:has(:disabled) {
+  color: grey;
+  cursor: default;
+}
+
+.modes > label:has(:focus-visible) {
+  outline: 2px solid #af7835;
+}
+
+.modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+#level-setting {
+  padding: 0 6px 0 26px;
+  background-color: #f1ede6;
+}
+
+#level {
+  padding: 2px 4px;
+  border: none;
+  background-color: transparent;
+}
+
+#words-help {
+  font-size: 15px;
+  color: #777;
+}
 
   /* A handwritten "new" at the upper right corner of a new option */
   .has-new {
     position: relative;
-    width: 100%;
   }
 
   .new-tag {
@@ -268,33 +336,6 @@ h4 {
     border-radius: 0 0 40% 60%;
     transform: rotate(-3deg);
     pointer-events: none;
-  }
-
-  #popup-title {
-    font-size: 25px; 
-    display: block; 
-    margin: 0 auto 6px; 
-    text-align: center; 
-    padding-top: 0;
-    font-family: "maler";
-  }
-
-  #popup-body #footer {
-    margin-top: 12px;
-    margin-bottom: 0;
-  }
-
-  /* Chrome shows at most 600px of a popup without scrolling */
-  #popup-body .radio-label {
-    margin: 6px 0;
-  }
-
-  #title-url {
-    text-decoration: none;
-  }
-
-  #learn-more {
-    margin-bottom: 14px;
   }
 
   #table-of-contents {
@@ -423,15 +464,6 @@ body {
     padding-right: 10px; 
     padding-top: 3px; 
     padding-bottom: 3px;
-}
-
-.popup-highlight {
-    background: linear-gradient(120deg, #E3DED7 0%, #E3DED7 100%);
-    background-repeat: no-repeat;
-    background-size: 100% 50%;
-    background-position: 0 90%;
-    width: fit-content;
-    border-radius: 5px;
 }
 
 a {

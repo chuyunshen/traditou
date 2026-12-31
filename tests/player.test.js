@@ -88,7 +88,7 @@ describe("popup options", () => {
         await wait();
 
         await openPopup();
-        document.getElementById(mode).click();
+        document.getElementById(mode === "off" || mode === "dual-mode" ? "power" : mode).click();
         await wait();
 
         expect(getShownSubtitles(video)).toEqual(expected);
@@ -104,7 +104,48 @@ describe("popup options", () => {
         expect(isSiteSubtitleVisible()).toBe(mode === "off");
 
         await openPopup();
-        expect(document.querySelector("input:checked").id).toBe(mode);
+        expect(document.getElementById("power").checked).toBe(mode !== "off");
+        if (mode !== "off") expect(document.querySelector("input[name=mode]:checked").id).toBe(mode);
+    });
+
+    test("the switch turns the last mode on again", async () => {
+        await start("ici.tou.tv", "french-mode");
+        setPlayerCaptions(video, [cue(1, 2, "Bonjour")]);
+        await openPopup();
+        document.getElementById("power").click();
+        await wait();
+        expect(getShownSubtitles(video)).toEqual([]);
+
+        document.querySelector("#options").remove();
+        await openPopup();
+        expect(document.getElementById("power").checked).toBe(false);
+        document.getElementById("power").click();
+        await wait();
+        expect(getShownSubtitles(video)).toEqual(["Bonjour"]);
+    });
+
+    test("the preview follows the options", async () => {
+        await start("ici.tou.tv");
+        await openPopup();
+        const getPreview = () => document.getElementById("preview").innerHTML;
+        const french = "La brume effleure la vallée qui sommeille";
+        const english = "The mist brushes the slumbering valley";
+        expect(getPreview()).toBe(`${french}<br>${english}`);
+        for (const [option, expected] of [["french-mode", french], ["english-mode", english], ["power", french]]) {
+            document.getElementById(option).click();
+            await wait();
+            expect(getPreview()).toBe(expected);
+        }
+        document.getElementById("words-mode").click();
+        await wait();
+        expect(document.getElementById("power").checked).toBe(true);
+        expect(getPreview()).toContain("<u>effleure</u></b><rt>brushes</rt>");
+        const language = document.getElementById("language");
+        language.value = "es";
+        language.dispatchEvent(new Event("change"));
+        document.getElementById("dual-mode").click();
+        await wait();
+        expect(getPreview()).toBe(`${french}<br>[es] ${french}`);
     });
 
     test("shows subtitles that arrived while Traditou was off", async () => {
@@ -151,18 +192,21 @@ describe("difficult words", () => {
         expect(isSiteSubtitleVisible()).toBe(false);
     });
 
-    test("choosing a level in the popup turns the mode on and updates the subtitles", async () => {
+    test("choosing a level in the popup updates the subtitles", async () => {
         await start("telequebec.tv", "dual-mode");
         loadFile("https://site/1.vtt", [cue(1, 2, text)]);
         await wait();
 
         await openPopup();
+        const levelSetting = document.getElementById("level-setting");
+        expect(levelSetting.hidden).toBe(true);
+        document.getElementById("words-mode").click();
+        expect(levelSetting.hidden).toBe(false);
         const select = document.getElementById("level");
         for (const [level, expected] of [["A2", annotated], ["C1", text], ["A2", annotated]]) {
             select.value = level;
             select.dispatchEvent(new Event("change"));
             await wait();
-            expect(document.querySelector("input:checked").id).toBe("words-mode");
             expect(getShownSubtitles(video)).toEqual([expected]);
         }
     });
@@ -211,7 +255,7 @@ describe("browsers without built-in translation", () => {
         await start("telequebec.tv", "dual-mode", "B1", { hasTranslator: false });
         await openPopup();
         expect(document.getElementById("words-mode").disabled).toBe(true);
-        expect(document.getElementById("level").disabled).toBe(true);
+        expect(document.getElementById("words-help").hidden).toBe(false);
         expect(document.getElementById("language-setting").hidden).toBe(true);
         expect(document.getElementById("dual-mode").disabled).toBe(false);
     });

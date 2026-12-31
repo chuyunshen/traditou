@@ -5,7 +5,7 @@
   },
   "scripts": {
     "build": "rollup -c",
-    "package": "rm -f traditou.zip && zip -qr traditou.zip manifest.json background.js settings.js languages.js popup.html info.html update.html style.css _locales dist data fonts icons screenshots -x '*.DS_Store'",
+    "package": "rm -f traditou.zip && zip -qr traditou.zip manifest.json background.js popup.html info.html update.html style.css _locales dist data fonts icons screenshots -x '*.DS_Store'",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "type": "module",

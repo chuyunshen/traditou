@@ -59,47 +59,7 @@
 
         <h4>Choose what to see</h4>
         <p>Click the Traditou icon in Chrome's toolbar at any time, or choose here:</p>
-        <div class="card">
-    <div class="radio-group-wrapper">
-      <div class='radio-group'>
-        <div class="setting" id="language-setting">
-          <label for="language">Translate to</label>
-          <span class="has-new"><select id="language"></select><span class="new-tag">new</span></span>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='dual-mode' checked='checked'>
-            <span class='inner-label'>Original + translated subtitles</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='words-mode'>
-            <span class='inner-label'>Original + difficult words<span class="new-tag">new</span></span>
-        </label>
-        <div class="setting" id="level-setting">
-          <label for="level">My level</label>
-          <select id="level">
-            <option value="A1">A1: Absolute beginner</option>
-            <option value="A2">A2: Elementary</option>
-            <option value="B1" selected>B1: Intermediate</option>
-            <option value="B2">B2: Upper intermediate</option>
-            <option value="C1">C1: Advanced</option>
-          </select>
-          <div id="level-help" class="setting-help"></div>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='french-mode'>
-            <span class='inner-label'>Original subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='english-mode'>
-            <span class='inner-label'>Translated subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='off'>
-            <span class='inner-label'>Turn Traditou off</span>
-        </label>
-      </div>
-    </div>
-        </div>
+        <div class="card" id="options"></div>
 
         <img class="options-gif" src="screenshots/options.gif" alt="The same subtitle with each option">
 
@@ -140,7 +100,7 @@
             <p class="question">Subtitles are not showing up. What's wrong?</p>
             <p class="answer">If only the original subtitles show, click anywhere on the video page once so that Chrome can download its language model.</p>
             <p class="answer">Also, double check that the video comes with original subtitles and that they are turned on in the video player. Some shows don't have any, and then there is nothing to translate.</p>
-            <p class="answer">Make sure "Turn Traditou off" isn't selected, and see if refreshing the page helps.</p>
+            <p class="answer">Click the Traditou icon to make sure that the switch at the top is on, and see if refreshing the page helps.</p>
             <p class="answer">If you are translating the page with Google Translate, it is sometimes slow to react, or skips parts of videos with a lot of dialogue. Try switching the translation off and on again once the video is playing.</p>
             <p class="answer" style="text-decoration: underline;">Lastly, the video streaming websites often update and Traditou might not be aware of these changes. Please contact me if you think this is the case.</p>
           </li>
@@ -200,6 +160,6 @@
         </div>
     </div>
     </div>
-    <script type="module" src="settings.js"></script>
+    <script src="dist/settings_bundle.js"></script>
   </body>
 </html>

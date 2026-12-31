@@ -28,47 +28,7 @@
 
         <h4>Translate only the difficult words</h4>
         <p>You know most of the words, just not all of them? Choose your level, and only the words above it are translated, right under the word.</p>
-        <div class="card">
-    <div class="radio-group-wrapper">
-      <div class='radio-group'>
-        <div class="setting" id="language-setting">
-          <label for="language">Translate to</label>
-          <span class="has-new"><select id="language"></select><span class="new-tag">new</span></span>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='dual-mode' checked='checked'>
-            <span class='inner-label'>Original + translated subtitles</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='words-mode'>
-            <span class='inner-label'>Original + difficult words<span class="new-tag">new</span></span>
-        </label>
-        <div class="setting" id="level-setting">
-          <label for="level">My level</label>
-          <select id="level">
-            <option value="A1">A1: Absolute beginner</option>
-            <option value="A2">A2: Elementary</option>
-            <option value="B1" selected>B1: Intermediate</option>
-            <option value="B2">B2: Upper intermediate</option>
-            <option value="C1">C1: Advanced</option>
-          </select>
-          <div id="level-help" class="setting-help"></div>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='french-mode'>
-            <span class='inner-label'>Original subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='english-mode'>
-            <span class='inner-label'>Translated subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='off'>
-            <span class='inner-label'>Turn Traditou off</span>
-        </label>
-      </div>
-    </div>
-        </div>
+        <div class="card" id="options"></div>
 
         <h4>Automatic translation, in your language</h4>
         <p>You no longer need to translate the page yourself. On Chrome 138 and later, Traditou translates the subtitles automatically, into the language you choose.</p>
@@ -111,6 +71,6 @@
         </div>
     </div>
     </div>
-    <script type="module" src="settings.js"></script>
+    <script src="dist/settings_bundle.js"></script>
   </body>
 </html>

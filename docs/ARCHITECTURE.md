@@ -42,11 +42,11 @@ flowchart TD
 | `content/core/originalSubtitles.js` | Keeps our subtitles in step with the site's own ones, for Prime Video. |
 | `content/core/reviewRequest.js` | Asks for a review once, after five episodes. |
 | `languages.js` | Languages to translate to. Shared by the popup and the pages. |
-| `settings.js` | The options on the popup, the welcome page and the update page. |
+| `settings.js` | The options and their preview, on the popup, the welcome page and the update page. |
 | `_locales/` | The name and summary in the Web Store, in English, French and Spanish. |
 | `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js`. |
 
-`npm run build` bundles `content/` into `dist/content_bundle.js`, which is what the extension loads.
+`npm run build` bundles `content/` into `dist/content_bundle.js` and `settings.js` into `dist/settings_bundle.js`, which is what the extension loads.
 
 ## Differences between the sites
 

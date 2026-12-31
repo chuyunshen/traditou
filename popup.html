@@ -2,90 +2,21 @@
 <html>
   <head>
     <meta charset="UTF-8">
+    <title>Traditou</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet"> 
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" href="style.css">
-    <title>Traditou</title>
-  <link href="href=https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200&display=swap" rel="stylesheet">
   </head>
   <body id="popup-body">
-    <h2 id="popup-title"><a id="title-url" href="info.html" target="_blank">Traditou</a></h2>
-    <div class="radio-group-wrapper">
-      <div class='radio-group'>
-        <div class="setting" id="language-setting">
-          <label for="language">Translate to</label>
-          <span class="has-new"><select id="language"></select><span class="new-tag">new</span></span>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='dual-mode' checked='checked'>
-            <span class='inner-label'>Original + translated subtitles</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='words-mode'>
-            <span class='inner-label'>Original + difficult words<span class="new-tag">new</span></span>
-        </label>
-        <div class="setting" id="level-setting">
-          <label for="level">My level</label>
-          <select id="level">
-            <option value="A1">A1: Absolute beginner</option>
-            <option value="A2">A2: Elementary</option>
-            <option value="B1" selected>B1: Intermediate</option>
-            <option value="B2">B2: Upper intermediate</option>
-            <option value="C1">C1: Advanced</option>
-          </select>
-          <div id="level-help" class="setting-help"></div>
-        </div>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='french-mode'>
-            <span class='inner-label'>Original subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='english-mode'>
-            <span class='inner-label'>Translated subtitles only</span>
-        </label>
-        <label class='radio-label'>
-            <input name="mode" type='radio' id='off'>
-            <span class='inner-label'>Turn Traditou off</span>
-        </label>
-      </div>
+    <div id="options"></div>
+    <div id="popup-links">
+      <a href="info.html#tutorial" target="_blank">Help</a>
+      <a href="mailto:chuyun.shen@outlook.com" target="_blank">Report a bug</a>
+      <a href="https://chromewebstore.google.com/detail/bkjdjjgheofjpchhfpbnfcaklcboaoob/reviews" target="_blank">Review</a>
+      <a href="https://www.buymeacoffee.com/chuyunshen" target="_blank">Coffee</a>
     </div>
-
-    <div id="learn-more">
-      <span class="popup-highlight">Not translated?</span> 
-      <span>Click once on the page where your show is playing. More in the <a id="learn-more-url" href="info.html#tutorial" target="_blank">Tutorial + FAQs</a>.</span>
-    </div>
-    <div>To support Traditou, you can review Traditou on the <a href="https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">Chrome Web Store</a> and/or 
-      buy me a <a href="https://www.buymeacoffee.com/chuyunshen" target="_blank">coffee</a>.
-
-    <div style="margin-top: 14px;">To report a bug, feel free to <a href="mailto:chuyun.shen@outlook.com" target="_blank">contact me</a>.
-    </div>
-
-      <div id="footer">
-        <div id="footer-icons">
-            <div>
-            Share Traditou with friends:
-            </div>
-            <a class="share-icon" href="https://www.facebook.com/sharer/sharer.php?u=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="ph ph-facebook-logo"></i>
-            </a>
-            <a class="share-icon" href="http://twitter.com/share?text=Start using Traditou to watch videos with original & translated subtitles. &url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob&hashtags=LanguageLearning,Bilingual,PrimeVideo,Telequebec,TouTV,Radio-Canada,CBC,TV5" target="_blank">
-                <i class="ph ph-x-logo"></i>
-            </a>
-            <a class="share-icon" href="https://www.reddit.com/submit?url=https://chrome.google.com/webstore/detail/traditou/bkjdjjgheofjpchhfpbnfcaklcboaoob" target="_blank">
-                <i class="ph ph-reddit-logo"></i>
-            </a>
-            <a class="share-icon" href="https://github.com/chuyunshen/traditou" target="_blank">
-                <i class="ph ph-github-logo"></i>
-            </a>
-        </div>
-
-
+    <script src="dist/settings_bundle.js"></script>
   </body>
-  <script type="module" src="settings.js"></script>
-  
 </html>

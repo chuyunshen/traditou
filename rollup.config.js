@@ -1,7 +1,6 @@
-export default {
-    input: "content/main.js",
-    output: {
-        file: "dist/content_bundle.js",
-        format: "iife",
-    },
-};
+const bundle = (input, output) => ({ input, output: { file: `dist/${output}`, format: "iife" } });
+
+export default [
+    bundle("content/main.js", "content_bundle.js"),
+    bundle("settings.js", "settings_bundle.js"),
+];

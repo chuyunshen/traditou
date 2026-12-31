@@ -7,7 +7,7 @@ Run `npm test`. It covers the options, languages, difficult words, episode chang
 Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites change without notice:
 
 - [ ] Each option in the popup shows the right subtitles.
-- [ ] "Turn Traditou off" brings back the site's own subtitles.
+- [ ] The switch in the popup brings back the site's own subtitles.
 - [ ] The options are kept after reloading the page.
 - [ ] Changing the level or the language updates the subtitles that are on the screen.
 - [ ] Subtitles appear at the same time as the site's own, also after skipping ahead and after an ad.
