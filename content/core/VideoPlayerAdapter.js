@@ -1,7 +1,9 @@
 import { flattenCues, getPlaylistOffsets, getTimeOffset, isFrench, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
-import { getDefaultLanguage } from "../../languages";
+import { getDefaultLanguage, getLanguageName } from "../../languages";
 import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
+import { LoadingNotice } from "./loadingNotice";
 import { log } from "./logger";
+import { getTimescale, parseMp4Vtt } from "./mp4Vtt";
 import { getOriginalText, getShift } from "./originalSubtitles";
 import { EpisodeCounter } from "./reviewRequest";
 import { RollingCueMerger } from "./rollingCueMerger";
@@ -41,6 +43,7 @@ export class VideoPlayerAdapter {
         this.fetchedUrls = new Set();
         this.lastFile = Promise.resolve();
         this.playlistOffsets = new Map();
+        this.mp4Timescale = null;
         this.merger = new RollingCueMerger();
         this.episodeCounter = new EpisodeCounter();
         this.areControlsShown = false;
@@ -54,7 +57,8 @@ export class VideoPlayerAdapter {
         this.wrapper.style.cssText = "position: relative; z-index: 100; opacity: 0;";
         this.styleElement = document.createElement("style");
 
-        this.translator = new SubtitleTranslator(() => this.video?.currentTime ?? 0);
+        this.loadingNotice = new LoadingNotice();
+        this.translator = new SubtitleTranslator(() => this.video?.currentTime ?? 0, () => this.updateLoadingNotice());
         this.resizeObserver = new ResizeObserver(() => this.updateFontSize());
         this.controlBarObserver = new MutationObserver(() => this.updateControls());
         this.controlBar = null;
@@ -69,12 +73,13 @@ export class VideoPlayerAdapter {
         document.body.append(this.wrapper);
         this.updateStyles();
 
-        chrome.runtime.onMessage.addListener(message => this.onMessage(message));
+        chrome.runtime.onMessage.addListener((message, _, sendResponse) => this.onMessage(message, sendResponse));
         chrome.storage.onChanged.addListener(changes => this.onSettingsChange(changes));
         new MutationObserver(() => this.updateTracks())
             .observe(this.wrapper, { characterData: true, subtree: true, childList: true });
         new MutationObserver(() => this.onPageChange())
             .observe(document.documentElement, { childList: true, subtree: true });
+        document.addEventListener("fullscreenchange", () => this.updateLoadingNotice());
 
         this.onPageChange();
         this.translator.setLanguage(this.language);
@@ -141,9 +146,11 @@ export class VideoPlayerAdapter {
 
     // ---------------------------------------------------------------- Settings and messages
 
-    onMessage(message) {
+    onMessage(message, sendResponse) {
         if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
             this.fetchSubtitles(message);
+        } else if (message.type === "GET_TRANSLATION_STATUS") {
+            sendResponse(this.translator.status);
         }
     }
 
@@ -152,6 +159,7 @@ export class VideoPlayerAdapter {
         if (mode) {
             this.mode = mode.newValue ?? DEFAULT_MODE;
             this.updateStyles();
+            this.updateLoadingNotice();
             if (this.video) showTrack(this.video, this.mode);
         }
         if (level) this.level = level.newValue ?? DEFAULT_LEVEL;
@@ -176,16 +184,16 @@ export class VideoPlayerAdapter {
 
         // Captions roll on from one file to the next, so add the files in order
         const { videoSrc, lastFile } = this;
-        const file = this.fetchText(url);
+        const file = this.fetchFile(url, format);
         this.lastFile = (async () => {
             await lastFile;
             try {
-                const text = await file;
+                const content = await file;
                 if (format === "playlist") {
-                    this.playlistOffsets = getPlaylistOffsets(text);
+                    this.playlistOffsets = getPlaylistOffsets(content);
                     return;
                 }
-                const cues = format === "ttml" ? parseTtml(text) : await this.parseCues(url, text);
+                const cues = await this.parseCues(url, format, content);
                 const isOtherLanguage = format === "ttml" && !await isFrench(cues);
                 if (videoSrc !== this.videoSrc) return; // another episode has started
                 if (isOtherLanguage) {
@@ -205,18 +213,25 @@ export class VideoPlayerAdapter {
         })();
     }
 
-    async fetchText(url) {
+    async fetchFile(url, format) {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP status ${response.status}`);
-        return response.text();
+        return format === "mp4-vtt" ? response.arrayBuffer() : response.text();
     }
 
-    async parseCues(url, text) {
-        const cues = await parseVtt(text);
+    async parseCues(url, format, content) {
+        if (format === "ttml") return parseTtml(content);
+        if (format === "mp4-vtt") {
+            const timescale = getTimescale(content);
+            if (timescale) this.mp4Timescale = timescale;
+            return timescale ? [] : parseMp4Vtt(content, this.mp4Timescale);
+        }
+
+        const cues = await parseVtt(content);
         log.info(`${cues.length} cues in ${url}`);
         if (isThumbnailTrack(cues)) return [];
         const offset = this.config.timesRestartInEachFile
-            ? getTimeOffset(text)
+            ? getTimeOffset(content)
             : this.playlistOffsets.get(url.split("?")[0]) ?? 0;
         return shiftCues(cues, offset);
     }
@@ -268,7 +283,10 @@ export class VideoPlayerAdapter {
             this.translate(cue);
             this.annotate(cue);
         }
-        if (this.cues.size === cues.length) this.updateStyles(); // the first ones
+        if (this.cues.size === cues.length) { // the first ones
+            this.updateStyles();
+            this.updateLoadingNotice();
+        }
     }
 
     // Translates the whole cue
@@ -313,6 +331,16 @@ export class VideoPlayerAdapter {
         }
     }
 
+    updateLoadingNotice() {
+        const { status } = this.translator;
+        const needsTranslation = !["off", "french-mode"].includes(this.mode) && !isPageTranslated();
+        if (status !== "ready" && needsTranslation && this.cues.size > 0) {
+            this.loadingNotice.show(status, getLanguageName(this.language), this.video);
+        } else {
+            this.loadingNotice.hide();
+        }
+    }
+
     shiftSubtitles(seconds) {
         log.info(`Moving the subtitles by ${seconds.toFixed(1)} s`);
         for (const cue of this.cues.keys()) {
@@ -336,6 +364,7 @@ export class VideoPlayerAdapter {
         this.wrapper.replaceChildren();
         clearCues(this.video);
         this.updateStyles();
+        this.updateLoadingNotice();
     }
 
     // ---------------------------------------------------------------- Styles

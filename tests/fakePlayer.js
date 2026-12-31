@@ -106,7 +106,9 @@ export function installBrowser(settings) {
             onChanged: { addListener: listener => settingsListeners.push(listener) },
         },
         tabs: {
-            sendMessage: (_, message) => listeners.forEach(listener => listener(message)),
+            query: async () => [{ id: 1 }],
+            sendMessage: (_, message) => new Promise(resolve =>
+                listeners.forEach(listener => listener(message, {}, resolve))),
         },
     };
 

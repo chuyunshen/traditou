@@ -37,7 +37,7 @@ HOW TO USE IT
 2. Play the video. The subtitles are translated automatically.
 3. Click the Traditou icon to choose what to see, your level and your language. Pin it to Chrome's toolbar to keep it close.
 
-If only French shows up, click the video page once. The first time, Chrome downloads a small language model. There is a detailed tutorial under "Help" in Traditou.
+The first time you use a language, Chrome downloads a small language model. The video shows when it is loading, or if you need to click once first. There is a detailed tutorial under "Help" in Traditou.
 
 Automatic translation needs Chrome 138 or later on a computer. In older versions, translate the page with Google Translate.
 
@@ -77,7 +77,7 @@ COMMENT L'UTILISER
 2. Lancez la vidéo. Les sous-titres sont traduits automatiquement.
 3. Cliquez sur l'icône de Traditou pour choisir l'affichage, votre niveau et votre langue. Épinglez-la à la barre d'outils de Chrome pour la garder à portée de main.
 
-S'il n'y a que du français, cliquez une fois sur la page de la vidéo. La première fois, Chrome télécharge un petit modèle de langue. Un tutoriel détaillé se trouve sous « Help » dans Traditou. L'interface est en anglais.
+La première fois que vous utilisez une langue, Chrome télécharge un petit modèle de langue. La vidéo indique s'il est en cours de chargement ou s'il faut d'abord cliquer une fois. Un tutoriel détaillé se trouve sous « Help » dans Traditou. L'interface est en anglais.
 
 La traduction automatique demande Chrome 138 ou une version plus récente, sur un ordinateur. Avec une version plus ancienne, traduisez la page avec Google Traduction.
 
@@ -117,7 +117,7 @@ CÓMO SE USA
 2. Pon el video. Los subtítulos se traducen automáticamente.
 3. Haz clic en el icono de Traditou para elegir qué ver, tu nivel y tu idioma. Fíjalo en la barra de herramientas de Chrome para tenerlo a mano.
 
-Si solo aparece el francés, haz clic una vez en la página del video. La primera vez, Chrome descarga un pequeño modelo de idioma. Hay un tutorial detallado en «Help», dentro de Traditou. La interfaz está en inglés.
+La primera vez que usas un idioma, Chrome descarga un pequeño modelo de idioma. El video indica si se está cargando o si antes tienes que hacer clic una vez. Hay un tutorial detallado en «Help», dentro de Traditou. La interfaz está en inglés.
 
 La traducción automática necesita Chrome 138 o posterior en una computadora. En versiones anteriores, traduce la página con el Traductor de Google.
 
@@ -133,7 +133,7 @@ Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar.
 • Translate only the words above your French level
 • Automatic translation: no need to translate the page yourself
 • Choose the language to translate to
-• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again, also in the next episode
+• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again
 • Subtitles stay clear of the video controls and the edge of the screen
 
 ## Images

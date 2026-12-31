@@ -217,17 +217,20 @@ h4 {
 
 /* Like the subtitles on a video */
 #preview {
+  flex: none;
   height: 34px;
   margin-bottom: 8px;
   font: bold 14px/17px Helvetica, Arial, sans-serif;
   color: white;
   text-align: center;
+  white-space: nowrap;
   text-shadow: 0 0 3px black, 0 0 3px black;
   ruby-position: under;
   ruby-align: center;
 }
 
 #preview rt {
+  padding: 0 3px;
   font-size: 12px;
   color: #ffd54a;
 }
@@ -237,6 +240,29 @@ h4 {
   margin-bottom: 4px;
   font-size: 15px;
   color: #777;
+}
+
+#loading {
+  margin-left: 12px;
+  color: #af7835;
+}
+
+#loading.loading::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 2px solid #e3d5c5;
+  border-top-color: #af7835;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
 }
 
 #language {

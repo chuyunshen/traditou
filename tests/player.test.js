@@ -571,6 +571,81 @@ describe("next episode", () => {
     });
 });
 
+describe("while a language is loading", () => {
+    const getNotice = () => document.getElementById("traditou-loading")?.shadowRoot.querySelector("button").textContent;
+    const getPopupNotice = () => document.getElementById("loading").textContent;
+
+    test("the video and the popup say so", async () => {
+        await start("telequebec.tv");
+        loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);
+        await wait();
+        await openPopup();
+        expect(getNotice()).toBeUndefined();
+        expect(getPopupNotice()).toBe("");
+
+        const waiting = []; // the popup and the page both load the language
+        const { create } = Translator;
+        Translator.create = async languages => {
+            await new Promise(resolve => waiting.push(resolve));
+            return create(languages);
+        };
+        document.getElementById("language").value = "es";
+        document.getElementById("language").dispatchEvent(new Event("change"));
+        await wait();
+        expect(getNotice()).toBe("Loading Español…");
+        expect(getPopupNotice()).toBe("Loading…");
+
+        waiting.forEach(finish => finish());
+        await wait();
+        expect(getNotice()).toBeUndefined();
+        expect(getPopupNotice()).toBe("");
+        expect(getShownSubtitles(video)).toEqual(["Un\n[es] Un"]);
+    });
+
+    test("until the subtitle on the screen is translated", async () => {
+        await start("telequebec.tv");
+        loadFile("https://site/1.vtt", [cue(0, 2, "Un"), cue(500, 501, "Deux")]);
+        await wait();
+        const translations = [];
+        Translator.create = async () => ({
+            translate: text => new Promise(resolve => translations.push(() => resolve(`[es] ${text}`))),
+        });
+        await chrome.storage.local.set({ language: "es" });
+        for (const _ of ["Bonjour", "Un"]) {
+            await wait();
+            expect(getNotice()).toBe("Loading Español…");
+            translations.shift()();
+        }
+        await wait();
+        expect(getNotice()).toBeUndefined();
+        expect(getShownSubtitles(video)).toContain("Un\n[es] Un");
+    });
+
+    test("the video asks for a click if Chrome needs one", async () => {
+        const userActivation = { isActive: false };
+        Object.defineProperty(navigator, "userActivation", { value: userActivation, configurable: true });
+        await start("telequebec.tv");
+        loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);
+        await wait();
+        Translator.availability = async () => "downloadable";
+        await chrome.storage.local.set({ language: "es" });
+        await wait();
+        expect(getNotice()).toBe("Click here to translate to Español");
+
+        await chrome.storage.local.set({ mode: "french-mode" }); // nothing to translate
+        expect(getNotice()).toBeUndefined();
+        await chrome.storage.local.set({ mode: "dual-mode" });
+        expect(getNotice()).toBe("Click here to translate to Español");
+
+        userActivation.isActive = true;
+        document.body.dispatchEvent(new Event("pointerup", { bubbles: true }));
+        await wait();
+        expect(getNotice()).toBeUndefined();
+        expect(getShownSubtitles(video)).toEqual(["Un\n[es] Un"]);
+        delete navigator.userActivation;
+    });
+});
+
 test("fetches each subtitle file once, even though our own request is reported too", async () => {
     await start("telequebec.tv");
     loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);

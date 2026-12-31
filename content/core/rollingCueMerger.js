@@ -6,11 +6,13 @@ const LINES_PER_SUBTITLE = 3;
 const SHOW_BEFORE_SECONDS = 3;
 // A bigger jump between two cues means the user has skipped to another part of the video
 const MAX_GAP_SECONDS = 2;
+const SENTENCE_END = /[.!?…]["”»)\]]*$/;
 
 /**
  * TV captions roll: each cue repeats the previous lines and adds a new one, which is hard to read.
  *     cue 1: a b      cue 2: b c      cue 3: c d e      cue 4: d e f
  * This merges them into subtitles that don't repeat: "a b c", "d e f".
+ * Some shows have captions that don't roll. Those are only merged in the middle of a sentence.
  * Cues are added a few at a time, as the player loads them.
  */
 export class RollingCueMerger {
@@ -36,7 +38,8 @@ export class RollingCueMerger {
             const hasNewLines = this.hasNewLines(cue);
             const isComplete = this.lines.length >= LINES_PER_SUBTITLE && hasNewLines;
             const isAfterSkip = Math.abs(cue.startTime - this.endTime) > MAX_GAP_SECONDS;
-            if (isComplete || isAfterSkip) subtitles.push(...this.flush());
+            const isNextSentence = SENTENCE_END.test(this.lines.at(-1)) && !this.repeatsLines(cue);
+            if (isComplete || isAfterSkip || isNextSentence) subtitles.push(...this.flush());
 
             if (this.lines.length === 0 && !hasNewLines && !isAfterSkip) {
                 // Its subtitle was already shown early, so keep showing it
@@ -56,6 +59,10 @@ export class RollingCueMerger {
 
     hasNewLines(cue) {
         return getLines(cue).some(line => !this.previousLines.includes(line) && !this.lines.includes(line));
+    }
+
+    repeatsLines(cue) {
+        return getLines(cue).some(line => this.lines.includes(line));
     }
 
     addLines(cue) {

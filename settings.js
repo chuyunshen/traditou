@@ -1,6 +1,6 @@
 import { annotateDifficultWords } from "./content/core/difficultWords";
 import { EXAMPLE, translateExample } from "./example";
-import { getDefaultLanguage, LANGUAGES, SOURCE_LANGUAGE } from "./languages";
+import { getDefaultLanguage, getLanguageName, LANGUAGES, SOURCE_LANGUAGE } from "./languages";
 
 /**
  * The options, on the popup and on the pages shown after installing or updating. Open video pages
@@ -14,7 +14,7 @@ document.getElementById("options").innerHTML = `
     <div class="options-body">
         <div class="preview"><span id="preview"></span></div>
         <div id="language-setting">
-            <label class="options-label" for="language">Translate to</label>
+            <label class="options-label" for="language">Translate to<span id="loading" role="status"></span></label>
             <div class="has-new"><select id="language"></select><span class="new-tag">new</span></div>
         </div>
         <div class="options-label">Subtitles</div>
@@ -56,21 +56,68 @@ async function getExample() {
     return mode === "dual-mode" ? `${EXAMPLE}<br>${translation}` : translation;
 }
 
+const PREVIEW_MARGIN = 10;
 let lastPreview = 0;
 
 async function showPreview() {
     const preview = ++lastPreview;
     const example = await getExample();
     // The options may have changed again in the meantime
-    if (preview === lastPreview) document.getElementById("preview").innerHTML = example;
+    if (preview !== lastPreview) return;
+    document.getElementById("preview").innerHTML = example;
+    fitPreview();
+}
+
+// Translations can be long, and fonts differ between computers
+function fitPreview() {
+    const preview = document.getElementById("preview");
+    preview.style.zoom = 1;
+    const maxWidth = preview.parentElement.clientWidth - 2 * PREVIEW_MARGIN;
+    if (maxWidth > 0 && preview.offsetWidth > maxWidth) preview.style.zoom = maxWidth / preview.offsetWidth;
+}
+
+// ---------------------------------------------------------------- Loading a language
+
+const LOADING_TEXTS = { loading: "Loading…", click: "Click the video to finish", ready: "" };
+const CHECK_INTERVAL_MS = 250;
+let downloads = 0;
+
+// Chrome downloads a language the first time it's used. Starting now makes it ready for the videos.
+async function downloadLanguage() {
+    downloads++;
+    showLoading();
+    try {
+        await Translator.create({ sourceLanguage: SOURCE_LANGUAGE, targetLanguage: language.value });
+    } catch {
+        // The video page tries again
+    }
+    downloads--;
+}
+
+// The video page loads the language too, after a click if it hasn't used it before
+async function getStatus() {
+    if (downloads > 0) return "loading";
+    try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        return await chrome.tabs.sendMessage(tab.id, { type: "GET_TRANSLATION_STATUS" }) ?? "ready";
+    } catch {
+        return "ready"; // not a video page
+    }
+}
+
+let loadingTimer = null;
+
+async function showLoading() {
+    clearTimeout(loadingTimer);
+    const status = await getStatus();
+    const loading = document.getElementById("loading");
+    loading.className = status;
+    loading.textContent = LOADING_TEXTS[status];
+    clearTimeout(loadingTimer);
+    if (status !== "ready") loadingTimer = setTimeout(showLoading, CHECK_INTERVAL_MS);
 }
 
 // ---------------------------------------------------------------- Options
-
-function getLanguageName(tag) {
-    const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag);
-    return name[0].toLocaleUpperCase(tag) + name.slice(1);
-}
 
 async function isAvailable(targetLanguage) {
     return await Translator.availability({ sourceLanguage: SOURCE_LANGUAGE, targetLanguage }) !== "unavailable";
@@ -107,6 +154,7 @@ async function showSettings() {
     if (hasTranslator) {
         await showLanguages();
         language.value = settings.language ?? getDefaultLanguage();
+        showLoading();
     }
     update();
 }
@@ -132,8 +180,7 @@ level.addEventListener("change", () => {
 language.addEventListener("change", () => {
     chrome.storage.local.set({ language: language.value });
     update();
-    // Chrome downloads a language the first time it's used. Starting now makes it ready for the videos.
-    Translator.create({ sourceLanguage: SOURCE_LANGUAGE, targetLanguage: language.value }).catch(() => {});
+    downloadLanguage();
 });
 
 showSettings();

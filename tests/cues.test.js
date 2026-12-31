@@ -64,9 +64,10 @@ test("places cues from files that start from zero, and joins cues cut between fi
         cue(8.192, 10.7, "À 2500 m d'altitude,", "dans le froid, dans la neige,"),
         cue(10.7, 12, "dans l'inconnu,"),
     ]);
-    expect(subtitle.startTime).toBe(2.5);
-    expect(subtitle.endTime).toBe(10.7);
-    expect(subtitle.text).toBe("-L.Luyat: 13 candidats, une aventure hors norme. À 2500 m d'altitude, dans le froid, dans la neige,");
+    expect(subtitle).toBeUndefined(); // the sentence isn't finished yet
+    expect(merger.takeDue(9)).toEqual([
+        { startTime: 6.596, endTime: 12, text: "À 2500 m d'altitude, dans le froid, dans la neige, dans l'inconnu," },
+    ]);
 });
 
 test("puts other cues on one line", () => {

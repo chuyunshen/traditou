@@ -9,6 +9,12 @@ export const LANGUAGES = [
     "th", "tr", "uk", "vi", "zh", "zh-Hant",
 ];
 
+// Its name in the language itself
+export function getLanguageName(tag) {
+    const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag);
+    return name[0].toLocaleUpperCase(tag) + name.slice(1);
+}
+
 // First language of the browser that isn't the one the user is learning
 export function getDefaultLanguage() {
     for (const tag of navigator.languages) {

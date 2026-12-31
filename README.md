@@ -30,7 +30,7 @@ Noovo is now part of Crave, which is not supported.
 | --- | --- |
 | Chrome 138 or later | Works |
 | Older Chrome | Translate the page with Google Translate. Translating only difficult words isn't possible. |
-| Edge | Subtitles work. Automatic translation failed in our test (Edge 150 on a Mac, where Edge's own translator didn't start). Translating the page may work instead. |
+| Edge | Works in Edge 159. In Edge 150, automatic translation didn't start. |
 | Chromium | The websites themselves can't play their videos in it. |
 
 It also works with an ad blocker (tested with uBlock Origin Lite).

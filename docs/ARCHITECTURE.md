@@ -20,8 +20,8 @@ flowchart TD
 ## Steps
 
 1. **Finding the subtitles.** `background.js` watches the network with `chrome.webRequest` and tells the page when a subtitle file is loaded. The page fetches the file again to read it. Tou.tv has no subtitle files: its captions are inside the video, so they are read from the player's own text track.
-2. **Merging.** TV captions roll: each one repeats the previous lines. `rollingCueMerger.js` turns them into subtitles that don't repeat.
-3. **Translating.** Each subtitle goes into a hidden `<span>`, which `translator.js` fills with the translation from Chrome's built-in [Translator](https://developer.chrome.com/docs/ai/translator-api). If the browser doesn't have it, the user can translate the page with Google Translate, which translates the same spans.
+2. **Merging.** TV captions roll: each one repeats the previous lines. `rollingCueMerger.js` turns them into subtitles that don't repeat. Captions that don't roll are only merged in the middle of a sentence.
+3. **Translating.** Each subtitle goes into a hidden `<span>`, which `translator.js` fills with the translation from Chrome's built-in [Translator](https://developer.chrome.com/docs/ai/translator-api). While a language is loading, or when Chrome needs a click first, the video and the popup say so. If the browser doesn't have the translator, the user can translate the page with Google Translate, which translates the same spans.
 4. **Showing.** `subtitleTracks.js` adds one text track per mode to the video, and shows the one the user has chosen. The site's own subtitles are hidden with CSS.
 
 ## Files
@@ -33,18 +33,22 @@ flowchart TD
 | `content/services.js` | What is different about each site. |
 | `content/core/VideoPlayerAdapter.js` | Connects everything: videos, episodes, settings, styles. |
 | `content/core/cues.js` | Reads subtitle files and corrects their times. |
+| `content/core/mp4Vtt.js` | Reads subtitles inside MP4 files, for the copy-protected shows of TV5+. |
 | `content/core/rollingCueMerger.js` | Merges rolling captions. |
 | `content/core/translator.js` | Queue for the built-in translator. What is shown next goes first. |
+| `content/core/loadingNotice.js` | The notice on the video while a language is loading, or when Chrome needs a click. |
 | `content/core/difficultWords.js` | Finds and translates the words above the user's level. |
 | `content/core/quebecWords.js` | Québec words and their standard French equivalents, which Chrome translates better. |
 | `content/core/subtitleTracks.js` | The text tracks on the video. |
 | `content/core/ttml.js` | Reads Prime Video's subtitle format. |
 | `content/core/originalSubtitles.js` | Keeps our subtitles in step with the site's own ones, for Prime Video. |
 | `content/core/reviewRequest.js` | Asks for a review once, after five episodes. |
-| `languages.js` | Languages to translate to. Shared by the popup and the pages. |
+| `content/core/logger.js` | Messages in the page's console, for finding problems. |
+| `languages.js` | Languages to translate to, and their names. |
 | `settings.js` | The options and their preview, on the popup, the welcome page and the update page. |
 | `example.js` | The example in the preview, translated to every language. |
 | `_locales/` | The name and summary in the Web Store, in English, French and Spanish. |
+| `scripts/taughtWords.txt` | The words that French courses teach at each level. |
 | `data/wordLevels.txt` | French words by level. Made by `scripts/buildWordLevels.js` from `scripts/taughtWords.txt`. |
 
 `npm run build` bundles `content/` into `dist/content_bundle.js` and `settings.js` into `dist/settings_bundle.js`, which is what the extension loads.
@@ -57,7 +61,7 @@ As of December 2026:
 | --- | --- | --- | --- |
 | Télé-Québec | files | new `<video>` | Part of the video, but not counted in the subtitle times. The playlist has the real position of each file. |
 | Tou.tv | inside the video | same `<video>`, new source | |
-| TV5+ | many short files that each start from zero. The header (`X-TIMESTAMP-MAP`) has the real time. | new `<video>` | Separate `<video title="Advertisement">`, which is ignored. |
+| TV5+ | many short files that each start from zero. The header (`X-TIMESTAMP-MAP`) has the real time. Copy-protected shows, like Désordres, have MP4 files instead, with the real time inside. | new `<video>` | Separate `<video title="Advertisement">`, which is ignored. |
 | Prime Video | one TTML file per language, for the whole episode | same `<video>`, new source | Part of the video, and not counted in the subtitle times. Nothing says where they are, so we compare with the site's own subtitles, which are hidden but still on the page: when one appears and ours isn't due, all are moved. |
 
 When the source of the video changes, all subtitles are removed, and files of the previous episode that arrive late are ignored.
@@ -71,7 +75,8 @@ When the source of the video changes, all subtitles are removed, and files of th
 
 ## Things to know
 
-- The built-in translator needs a click or key press on the page before it downloads a language for the first time. The page has to be visible.
+- The built-in translator needs a click or key press on the page before it downloads a language for the first time. The page has to be visible. This is separate for each website, so the page can need a click even if the popup has already downloaded the language.
+- A language isn't ready when `Translator.create` finishes: the first translation can still be slow. So the loading notice stays until the subtitle on the screen is translated.
 - Don't hide the site's subtitles with `display: none`. Tou.tv measures them before showing them, so they would stay hidden after turning Traditou off.
 - Chrome only reports requests to servers listed in `host_permissions`.
 - Setting a text track to the mode it already has makes the subtitles flicker.

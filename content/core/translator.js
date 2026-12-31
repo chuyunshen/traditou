@@ -6,17 +6,27 @@ export function isPageTranslated() {
     return /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className);
 }
 
+// Subtitles that start this soon should be translated
+const DUE_SECONDS = 2;
+
 /**
  * Runs translation tasks with Chrome's on-device Translator API (Chrome 138+). Where it isn't
  * supported the tasks never run, and users can translate the page with Google Translate instead.
  */
 export class SubtitleTranslator {
-    constructor(getCurrentTime) {
+    constructor(getCurrentTime, onStatusChange = () => {}) {
         this.getCurrentTime = getCurrentTime;
+        this.onStatusChange = onStatusChange;
+        this.status = "ready"; // or "loading", or "click" while Chrome waits for one, see createOnUserAction
         this.queue = []; // { cue, task }
         this.translator = null;
         this.isRunning = false;
         this.languages = null;
+    }
+
+    setStatus(status) {
+        this.status = status;
+        this.onStatusChange();
     }
 
     async setLanguage(targetLanguage) {
@@ -25,10 +35,15 @@ export class SubtitleTranslator {
         const languages = { sourceLanguage: SOURCE_LANGUAGE, targetLanguage };
         this.languages = languages;
         this.translator = null;
+        this.setStatus("loading");
         const availability = await Translator.availability(languages);
         log.info(`Built-in translation to ${targetLanguage}: ${availability}`);
 
-        if (availability === "unavailable" || languages !== this.languages) return;
+        if (languages !== this.languages) return;
+        if (availability === "unavailable") {
+            this.setStatus("ready");
+            return;
+        }
         if (availability === "available" || navigator.userActivation.isActive) {
             await this.createTranslator(languages);
         }
@@ -37,8 +52,11 @@ export class SubtitleTranslator {
 
     // Does nothing if the user has chosen another language in the meantime
     async createTranslator(languages) {
+        this.setStatus("loading");
         try {
             const translator = await Translator.create(languages);
+            // The first translation can be slow, since Chrome still has to load the language
+            await translator.translate("Bonjour");
             if (languages !== this.languages) return;
             this.translator = translator;
             this.run();
@@ -49,6 +67,7 @@ export class SubtitleTranslator {
 
     // Chrome only downloads the language model after a click or key press, e.g. on the play button
     createOnUserAction(languages) {
+        this.setStatus("click");
         const events = ["pointerup", "keydown"];
         const onUserAction = async () => {
             if (!navigator.userActivation.isActive) return;
@@ -82,10 +101,22 @@ export class SubtitleTranslator {
         return this.queue.splice(next, 1)[0];
     }
 
+    hasDueTasks() {
+        const currentTime = this.getCurrentTime();
+        return this.queue.some(({ cue }) =>
+            cue.startTime <= currentTime + DUE_SECONDS && cue.endTime >= currentTime);
+    }
+
+    // Loading is over once the viewer can see a translation
+    updateStatus() {
+        if (this.translator && this.status !== "ready" && !this.hasDueTasks()) this.setStatus("ready");
+    }
+
     async run() {
         if (this.isRunning) return;
         this.isRunning = true;
         while (this.translator && this.queue.length > 0) {
+            this.updateStatus();
             const { cue, task } = this.takeNext();
             const { translator } = this;
             try {
@@ -95,5 +126,6 @@ export class SubtitleTranslator {
             }
         }
         this.isRunning = false;
+        this.updateStatus();
     }
 }

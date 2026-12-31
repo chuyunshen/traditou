@@ -10,10 +10,13 @@ Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites ch
 - [ ] The switch in the popup brings back the site's own subtitles.
 - [ ] The options are kept after reloading the page.
 - [ ] Changing the level or the language updates the subtitles that are on the screen.
+- [ ] Choosing a language for the first time shows "Loading" in the popup and on the video, until there are translations.
+- [ ] The preview fits in its box in every language and at every level.
 - [ ] Subtitles appear at the same time as the site's own, also after skipping ahead and after an ad.
 - [ ] Next episode: let an episode end, or use the player's next button. The new episode has translated subtitles, and none from the previous one. On TV5+, also close the player and open another episode.
 - [ ] Position: subtitles don't touch the bottom of the screen, and stay above the player's controls when these are visible.
 - [ ] Tou.tv: subtitles also work when the site's own are turned off.
+- [ ] TV5+: a copy-protected show (Désordres) and another one (L'anneau). Their subtitles come in different files.
 - [ ] Prime Video: English subtitles are left alone, and choosing French afterwards works. Subtitles are still at the right time after an ad.
 - [ ] With an ad blocker (uBlock Origin Lite). Check Prime Video too: it sends its subtitles in another way.
 - [ ] In each browser: Chrome, Edge and Chromium.
@@ -25,7 +28,7 @@ Never click on ads while testing. Some shows have no subtitles, for example Myst
 - [ ] `version` in `manifest.json`
 - [ ] `update.html`: what is new
 - [ ] `info.html`: the instructions still match the extension
-- [ ] `screenshots/`: use shows with artistic scenery, like La vie au cœur de la forêt on Télé-Québec. Avoid player controls and cookie banners. The Web Store images are in `docs/store/`.
+- [ ] `screenshots/`: use shows with artistic scenery, like La vie au cœur de la forêt on Télé-Québec. Avoid player controls and cookie banners. The Web Store images are in `docs/store/`: a browser window with a shadow on a white background, without titles.
 - [ ] The text in [STORE_LISTING.md](STORE_LISTING.md)
 
 ## 3. Publish
