@@ -2,5 +2,6 @@ const bundle = (input, output) => ({ input, output: { file: `dist/${output}`, fo
 
 export default [
     bundle("content/main.js", "content_bundle.js"),
+    bundle("content/stremio/page.js", "stremio_bundle.js"),
     bundle("settings.js", "settings_bundle.js"),
 ];

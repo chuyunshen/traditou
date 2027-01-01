@@ -4,7 +4,7 @@
 
 Run `npm test`. It covers the options, languages, difficult words, episode changes and subtitle position with a simulated player.
 
-Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites change without notice:
+Then check on Télé-Québec, Tou.tv, TV5+, Prime Video and Stremio (web.stremio.com), because the sites change without notice:
 
 - [ ] Each option in the popup shows the right subtitles.
 - [ ] The switch in the popup brings back the site's own subtitles.
@@ -18,6 +18,7 @@ Then check on Télé-Québec, Tou.tv, TV5+ and Prime Video, because the sites ch
 - [ ] Tou.tv: subtitles also work when the site's own are turned off.
 - [ ] TV5+: a copy-protected show (Désordres) and another one (L'anneau). Their subtitles come in different files.
 - [ ] Prime Video: English subtitles are left alone, and choosing French afterwards works. Subtitles are still at the right time after an ad.
+- [ ] Stremio: subtitles from an add-on and subtitles inside the video. Switch between French, English and off, and change the delay. Our tracks ("dual-mode") aren't in its menu.
 - [ ] With an ad blocker (uBlock Origin Lite). Check Prime Video too: it sends its subtitles in another way.
 - [ ] In each browser: Chrome, Edge and Chromium.
 

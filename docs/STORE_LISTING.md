@@ -152,6 +152,6 @@ The store shows the localized screenshots of a language first, then the regular 
 - **Single purpose:** Shows the subtitles of streaming websites with a translation, or with only the difficult words translated, for people who are learning French.
 - **storage:** Remembers the chosen option, French level and language, and how many episodes were watched, to ask for a review once. This stays in the browser.
 - **webRequest:** Notices when the video player loads a subtitle file, so that Traditou can show and translate it. Requests are not changed or stored.
-- **Host permissions:** The streaming websites (Tou.tv, TeleQuebec, TV5Plus and Prime Video), where the subtitles are shown, and the servers that these websites load their subtitle files from.
+- **Host permissions:** The streaming websites (Tou.tv, TeleQuebec, TV5Plus, Prime Video and, from the next version, web.stremio.com), where the subtitles are shown, and the servers that these websites load their subtitle files from.
 - **Remote code:** No.
 - **Data usage:** Select nothing, since no data is collected, and tick the three statements at the bottom.

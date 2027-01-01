@@ -40,9 +40,16 @@
           "https://telequebec.tv/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
-          "https://www.tv5plus.ca/*"
+          "https://www.tv5plus.ca/*",
+          "https://web.stremio.com/*"
         ],
         "js":["dist/content_bundle.js"]
+      },
+      {
+        "matches":["https://web.stremio.com/*"],
+        "js":["dist/stremio_bundle.js"],
+        "run_at":"document_start",
+        "world":"MAIN"
       }
     ],
     "web_accessible_resources": [
@@ -52,7 +59,8 @@
           "https://telequebec.tv/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
-          "https://www.tv5plus.ca/*"
+          "https://www.tv5plus.ca/*",
+          "https://web.stremio.com/*"
         ]
       }
     ],
