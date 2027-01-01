@@ -9,6 +9,16 @@ export function isPageTranslated() {
 // Subtitles that start this soon should be translated
 const DUE_SECONDS = 2;
 
+// Chrome stops the translators in use when it has finished downloading another language
+async function canTranslate(translator) {
+    try {
+        await translator.translate("Bonjour");
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * Runs translation tasks with Chrome's on-device Translator API (Chrome 138+). Where it isn't
  * supported the tasks never run, and users can translate the page with Google Translate instead.
@@ -112,6 +122,12 @@ export class SubtitleTranslator {
         if (this.translator && this.status !== "ready" && !this.hasDueTasks()) this.setStatus("ready");
     }
 
+    // Replaces a translator that has stopped working, and tries the failed task again
+    restart(failed) {
+        this.queue.push(failed);
+        this.setLanguage(this.languages.targetLanguage);
+    }
+
     async run() {
         if (this.isRunning) return;
         this.isRunning = true;
@@ -123,6 +139,9 @@ export class SubtitleTranslator {
                 await task(text => translator.translate(text));
             } catch (error) {
                 log.warn("Could not translate subtitle:", cue.text, error);
+                const hasStopped = !await canTranslate(translator);
+                // The user may have chosen another language in the meantime
+                if (hasStopped && translator === this.translator) this.restart({ cue, task });
             }
         }
         this.isRunning = false;

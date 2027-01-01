@@ -79,6 +79,7 @@ When the source of the video changes, all subtitles are removed, and files of th
 
 - The built-in translator needs a click or key press on the page before it downloads a language for the first time. The page has to be visible. This is separate for each website, so the page can need a click even if the popup has already downloaded the language.
 - A language isn't ready when `Translator.create` finishes: the first translation can still be slow. So the loading notice stays until the subtitle on the screen is translated.
+- When Chrome has finished downloading a language, it stops the translators that are in use, also those for other languages. All their translations fail from then on, so `translator.js` starts a new one.
 - Don't hide the site's subtitles with `display: none`. Tou.tv measures them before showing them, so they would stay hidden after turning Traditou off.
 - Chrome only reports requests to servers listed in `host_permissions`.
 - Setting a text track to the mode it already has makes the subtitles flicker.

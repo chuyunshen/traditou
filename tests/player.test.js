@@ -242,6 +242,27 @@ test("translates what is about to be shown first", async () => {
     expect(order).toEqual(["now", "now, difficult words", "next", "later", "later, difficult words", "past"]);
 });
 
+test("goes on when Chrome stops the translator, and when one line can't be translated", async () => {
+    let hasStopped = false;
+    const { create } = Translator;
+    await start("www.primevideo.com");
+    Translator.create = async languages => {
+        const { translate } = await create(languages);
+        const isFirst = !hasStopped;
+        return {
+            translate: async text => {
+                if (text === "Deux") hasStopped = true;
+                if (text === "♪" || (isFirst && hasStopped)) throw new Error("Other generic failures occurred.");
+                return translate(text);
+            },
+        };
+    };
+    await chrome.storage.local.set({ language: "es" });
+    loadFile("https://site/1.vtt", [cue(1, 2, "♪"), cue(3, 4, "Un"), cue(5, 6, "Deux"), cue(7, 8, "Trois")]);
+    await wait();
+    expect(getShownSubtitles(video)).toEqual(["♪", "Un\n[es] Un", "Deux\n[es] Deux", "Trois\n[es] Trois"]);
+});
+
 describe("browsers without built-in translation", () => {
     test("shows what Google Translate makes of the page", async () => {
         await start("telequebec.tv", "dual-mode", "B1", { hasTranslator: false });
