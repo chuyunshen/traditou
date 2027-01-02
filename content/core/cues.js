@@ -20,6 +20,19 @@ export async function parseVtt(vtt) {
     }
 }
 
+// SRT files are almost the same as WebVTT. Some have positions like {\an8}, which WebVTT doesn't know.
+export function srtToVtt(srt) {
+    if (srt.trimStart().startsWith("WEBVTT")) return srt;
+    const cues = srt
+        .replace(/\r\n?/g, "\n")
+        .replace(/\{\\[^}\n]*\}/g, "")
+        .replace(/^.*-->.*$/gm, times => times.replace(/(\d+):(\d+):(\d+)[,.](\d+)/g, (_, hours, ...rest) => {
+            const [minutes, seconds, fraction] = rest;
+            return `${hours.padStart(2, "0")}:${minutes}:${seconds}.${fraction.padEnd(3, "0")}`;
+        }));
+    return `WEBVTT\n\n${cues}`;
+}
+
 // Text of a cue, one entry per line, without tags like <b> or <c.white.bg_black>
 export function getLines(cue) {
     return cue.text

@@ -10,7 +10,7 @@ const TRACK_TEXT = {
     "words-mode": ({ text, annotated }) => annotated ?? text,
 };
 
-function isTraditouTrack(track) {
+export function isTraditouTrack(track) {
     return track.label in TRACK_TEXT;
 }
 
@@ -33,6 +33,16 @@ export function getPlayerCues(video) {
     return track ? [...track.cues] : [];
 }
 
+// The player's own subtitles that are on, if any. lastTrack is the one we may have hidden ourselves.
+export function getPlayerTrack(video, lastTrack) {
+    return [...video.textTracks].find(track => !isTraditouTrack(track) && track.mode === "showing")
+        ?? (lastTrack?.mode === "hidden" ? lastTrack : null);
+}
+
+export function isFrenchTrack({ language, label }) {
+    return /\bfr/i.test(`${language} ${label}`);
+}
+
 // Shows the track for this mode and hides every other one. "off" hides them all.
 export function showTrack(video, mode) {
     for (const track of video.textTracks) {
@@ -42,12 +52,27 @@ export function showTrack(video, mode) {
     }
 }
 
-export function addTracks(video, mode) {
-    if (getTracks(video).length > 0) return;
+/**
+ * For players that show their own subtitles with text tracks too. Only touches the one that is on:
+ * the modes of the others tell the player which one the user has chosen.
+ */
+export function showTrackOver(playerTrack, video, mode) {
+    for (const track of video.textTracks) {
+        const isPlayerTrackOn = track === playerTrack && track.mode !== "disabled";
+        if (!isTraditouTrack(track) && !isPlayerTrackOn) continue;
+        const isShown = track === playerTrack ? mode === "off" : track.label === mode;
+        const trackMode = isShown ? "showing" : "hidden";
+        if (track.mode !== trackMode) track.mode = trackMode;
+    }
+}
+
+// Returns whether they weren't there yet
+export function addTracks(video) {
+    if (getTracks(video).length > 0) return false;
     for (const label of Object.keys(TRACK_TEXT)) {
         video.addTextTrack("captions", label);
     }
-    showTrack(video, mode);
+    return true;
 }
 
 /**

@@ -1,7 +1,7 @@
 /**
- * Reads WebVTT subtitles that are inside MP4 files. TV5+ sends the subtitles of copy-protected
- * shows like this: a file that describes them (SUB0_init.mp4), then one file for every 4 seconds
- * (SUB0_00000001.m4s). An MP4 file consists of boxes, which can contain other boxes.
+ * Reads WebVTT subtitles that are inside MP4 files. Crave sends its subtitles like this, and TV5+
+ * those of copy-protected shows: a file that describes them (SUB0_init.mp4), then one file for
+ * every few seconds (SUB0_00000001.m4s). An MP4 file consists of boxes, which can contain other boxes.
  */
 
 const HEADER_SIZE = 8; // of a box: its size and its type, 4 bytes each

@@ -5,7 +5,7 @@
     "name": "__MSG_name__",
     "description": "__MSG_description__",
     "default_locale": "en",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "icons": {
       "128":"icons/icon128.png",
       "48":"icons/icon48.png",
@@ -24,6 +24,7 @@
       ],
     "host_permissions": [
         "https://*.telequebec.tv/*",
+        "https://*.tvaplus.ca/*",
         "https://*.brightcovecdn.com/*",
         "https://*.boltdns.net/*",
         "https://*.tou.tv/*",
@@ -31,6 +32,8 @@
         "https://*.primevideo.com/*",
         "https://*.pv-cdn.net/*",
         "https://*.tv5plus.ca/*",
+        "https://*.crave.ca/*",
+        "https://*.9c9media.com/*",
         "https://*.uplynk.com/*",
         "https://*.llnw.net/*"
     ],
@@ -38,11 +41,20 @@
       {
         "matches":[
           "https://telequebec.tv/*",
+          "https://www.tvaplus.ca/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
-          "https://www.tv5plus.ca/*"
+          "https://www.tv5plus.ca/*",
+          "https://www.crave.ca/*",
+          "https://web.stremio.com/*"
         ],
         "js":["dist/content_bundle.js"]
+      },
+      {
+        "matches":["https://web.stremio.com/*"],
+        "js":["dist/stremio_bundle.js"],
+        "run_at":"document_start",
+        "world":"MAIN"
       }
     ],
     "web_accessible_resources": [
@@ -50,9 +62,12 @@
         "resources": ["data/wordLevels.txt"],
         "matches": [
           "https://telequebec.tv/*",
+          "https://www.tvaplus.ca/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
-          "https://www.tv5plus.ca/*"
+          "https://www.tv5plus.ca/*",
+          "https://www.crave.ca/*",
+          "https://web.stremio.com/*"
         ]
       }
     ],

@@ -1,4 +1,4 @@
-import { flattenCues, getPlaylistOffsets, getTimeOffset, isFrench, isThumbnailTrack, parseVtt, shiftCues } from "./cues";
+import { flattenCues, getPlaylistOffsets, getTimeOffset, isFrench, isThumbnailTrack, parseVtt, shiftCues, srtToVtt } from "./cues";
 import { getDefaultLanguage, getLanguageName } from "../../languages";
 import { annotateDifficultWords, DEFAULT_LEVEL } from "./difficultWords";
 import { LoadingNotice } from "./loadingNotice";
@@ -8,15 +8,20 @@ import { getOriginalText, getShift } from "./originalSubtitles";
 import { EpisodeCounter } from "./reviewRequest";
 import { RollingCueMerger } from "./rollingCueMerger";
 import {
-    addTracks, clearCues, getPlayerCues, hasActiveCue, isTrackShowing, setCue, shiftTrackCues, showTrack,
+    addTracks, clearCues, getPlayerCues, getPlayerTrack, hasActiveCue, isFrenchTrack, isTrackShowing, setCue,
+    shiftTrackCues, showTrack, showTrackOver,
 } from "./subtitleTracks";
 import { isPageTranslated, SubtitleTranslator } from "./translator";
 import { parseTtml } from "./ttml";
+import { SUBTITLES_EVENT } from "../stremio/subtitlesEvent";
 
 const DEFAULT_MODE = "dual-mode";
 const READ_CAPTIONS_INTERVAL_MS = 500;
 const FOLLOW_ORIGINALS_INTERVAL_MS = 100;
 const AD_AFTER_MS = 300;
+// A bigger change of time in FOLLOW_ORIGINALS_INTERVAL_MS means the user has skipped in the video
+const SKIP_SECONDS = 0.5;
+const SAME_DELAY_SECONDS = 0.2;
 const MINUTE_MS = 60_000;
 // Keeps the subtitles off the bottom edge of the video
 const BOTTOM_MARGIN = "5%";
@@ -44,11 +49,16 @@ export class VideoPlayerAdapter {
         this.lastFile = Promise.resolve();
         this.playlistOffsets = new Map();
         this.mp4Timescale = null;
+        this.earlyMp4Files = []; // the ones that arrived before the timescale
+        this.playerTrack = null;
+        this.playerCues = new Set();
         this.merger = new RollingCueMerger();
         this.episodeCounter = new EpisodeCounter();
         this.areControlsShown = false;
         this.originalText = "";
         this.originalTextTime = 0;
+        this.lastTime = 0;
+        this.lastDelay = 0;
         this.isAdPlaying = false;
         this.fontSize = null;
 
@@ -79,6 +89,9 @@ export class VideoPlayerAdapter {
             .observe(this.wrapper, { characterData: true, subtree: true, childList: true });
         new MutationObserver(() => this.onPageChange())
             .observe(document.documentElement, { childList: true, subtree: true });
+        if (this.config.sendsSubtitles) {
+            document.addEventListener(SUBTITLES_EVENT, ({ detail }) => this.replaceSubtitles(detail));
+        }
         document.addEventListener("fullscreenchange", () => this.updateLoadingNotice());
 
         this.onPageChange();
@@ -87,7 +100,10 @@ export class VideoPlayerAdapter {
         if (this.config.hasRollingCaptions) {
             setInterval(() => this.readRollingCaptions(), READ_CAPTIONS_INTERVAL_MS);
         }
-        if (this.config.hasAdsInVideo) {
+        if (this.config.hasPlayerTracks) {
+            setInterval(() => this.readPlayerTrack(), READ_CAPTIONS_INTERVAL_MS);
+        }
+        if (this.config.hasAdsInVideo || this.config.hasDelaySetting) {
             setInterval(() => this.followOriginals(), FOLLOW_ORIGINALS_INTERVAL_MS);
         }
     }
@@ -131,14 +147,14 @@ export class VideoPlayerAdapter {
         this.resizeObserver.observe(video);
         // Players sometimes switch our track off, e.g. when their own subtitles are turned on
         video.textTracks.addEventListener("change", () => {
-            if (this.mode !== "off" && !isTrackShowing(video, this.mode)) showTrack(video, this.mode);
+            if (this.mode !== "off" && !isTrackShowing(video, this.mode)) this.showTrack();
         });
     }
 
     // Move the subtitles up while the player's controls are visible
     updateControls() {
         const areControlsShown = !!this.controlBar
-            && !this.controlBar.classList.contains(this.config.controlsHiddenClass);
+            && !this.controlBar.matches(this.config.controlsHiddenSelector ?? ":not(*)");
         if (areControlsShown === this.areControlsShown) return;
         this.areControlsShown = areControlsShown;
         this.updateStyles();
@@ -148,7 +164,9 @@ export class VideoPlayerAdapter {
 
     onMessage(message, sendResponse) {
         if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
-            this.fetchSubtitles(message);
+            if (this.config.sendsSubtitles) return;
+            if (message.format === "other-language") this.leaveSubtitlesAlone();
+            else this.fetchSubtitles(message);
         } else if (message.type === "GET_TRANSLATION_STATUS") {
             sendResponse(this.translator.status);
         }
@@ -160,7 +178,7 @@ export class VideoPlayerAdapter {
             this.mode = mode.newValue ?? DEFAULT_MODE;
             this.updateStyles();
             this.updateLoadingNotice();
-            if (this.video) showTrack(this.video, this.mode);
+            if (this.video) this.showTrack();
         }
         if (level) this.level = level.newValue ?? DEFAULT_LEVEL;
         if (language) {
@@ -213,6 +231,33 @@ export class VideoPlayerAdapter {
         })();
     }
 
+    // The player has started to load subtitles that aren't in French, so show those
+    leaveSubtitlesAlone() {
+        const { lastFile } = this;
+        this.lastFile = (async () => {
+            await lastFile;
+            if (this.fetchedUrls.size > 0) this.removeAllCues();
+        })();
+    }
+
+    // For a file with all subtitles of the video, that the player has just started to show
+    replaceSubtitles(content) {
+        this.onPageChange();
+        const { lastFile } = this;
+        this.lastFile = (async () => {
+            await lastFile;
+            try {
+                const cues = flattenCues(await parseVtt(srtToVtt(content)));
+                const isInFrench = await isFrench(cues);
+                this.clearSubtitles();
+                if (isInFrench) this.addCues(cues);
+                else log.info("Leaving subtitles alone that aren't in French");
+            } catch (error) {
+                log.error("Could not read subtitles:", error);
+            }
+        })();
+    }
+
     async fetchFile(url, format) {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP status ${response.status}`);
@@ -224,7 +269,11 @@ export class VideoPlayerAdapter {
         if (format === "mp4-vtt") {
             const timescale = getTimescale(content);
             if (timescale) this.mp4Timescale = timescale;
-            return timescale ? [] : parseMp4Vtt(content, this.mp4Timescale);
+            else this.earlyMp4Files.push(content);
+            if (!this.mp4Timescale) return [];
+            const files = this.earlyMp4Files;
+            this.earlyMp4Files = [];
+            return files.flatMap(file => parseMp4Vtt(file, this.mp4Timescale));
         }
 
         const cues = await parseVtt(content);
@@ -243,14 +292,44 @@ export class VideoPlayerAdapter {
         this.addCues(this.merger.takeDue(this.video.currentTime));
     }
 
+    // Takes over the subtitles inside the video. The player adds them as it loads the video.
+    readPlayerTrack() {
+        if (!this.video) return;
+        this.onPageChange();
+        const track = getPlayerTrack(this.video, this.playerTrack);
+        if (track !== this.playerTrack) { // the user has chosen other subtitles
+            this.clearSubtitles();
+            this.playerTrack = track;
+        }
+        if (track && isFrenchTrack(track)) {
+            const getKey = cue => `${cue.startTime} ${cue.text}`;
+            const cues = [...track.cues ?? []].filter(cue => !this.playerCues.has(getKey(cue)));
+            for (const cue of cues) this.playerCues.add(getKey(cue));
+            this.addCues(flattenCues(cues));
+        }
+        this.showTrack();
+    }
+
     // Shows our subtitles when the site shows its own, see originalSubtitles.js
     followOriginals() {
         if (!this.video || this.video.seeking || this.cues.size === 0) return;
 
-        const text = getOriginalText(this.config.originalSubtitlesSelector);
+        const { currentTime } = this.video;
+        const isPlayingOn = Math.abs(currentTime - this.lastTime) < SKIP_SECONDS;
+        this.lastTime = currentTime;
+
+        const text = getOriginalText(this.config.originalSubtitlesSelector, this.playerTrack);
         if (text) this.originalTextTime = performance.now();
-        if (text && text !== this.originalText) {
-            const shift = getShift(text, [...this.cues.keys()], this.video.currentTime);
+        if (text && text !== this.originalText && !this.playerTrack) { // the times of a track are always right
+            const cues = [...this.cues.keys()];
+            let shift = getShift(text, cues, currentTime);
+            if (!shift && this.config.hasDelaySetting && isPlayingOn) {
+                // The user may have switched the subtitles on in the middle of a line, so wait for
+                // a second line with the same delay
+                const delay = getShift(text, cues, currentTime, true);
+                if (Math.abs(delay - this.lastDelay) < SAME_DELAY_SECONDS) shift = delay;
+                this.lastDelay = delay;
+            }
             if (shift) this.shiftSubtitles(shift);
         }
         this.originalText = text;
@@ -320,7 +399,7 @@ export class VideoPlayerAdapter {
     // Runs when spans are added or translated
     updateTracks() {
         if (!this.video) return;
-        addTracks(this.video, this.mode);
+        if (addTracks(this.video)) this.showTrack();
         for (const [span, cue] of this.pendingCues) {
             const text = span.textContent.trim();
             if (text !== cue.text) {
@@ -341,6 +420,15 @@ export class VideoPlayerAdapter {
         }
     }
 
+    showTrack() {
+        if (this.config.hasPlayerTracks) {
+            // Without subtitles of our own, leave the player's visible
+            showTrackOver(this.playerTrack, this.video, this.cues.size > 0 ? this.mode : "off");
+        } else {
+            showTrack(this.video, this.mode);
+        }
+    }
+
     shiftSubtitles(seconds) {
         log.info(`Moving the subtitles by ${seconds.toFixed(1)} s`);
         for (const cue of this.cues.keys()) {
@@ -354,12 +442,15 @@ export class VideoPlayerAdapter {
     removeAllCues() {
         this.clearSubtitles();
         this.fetchedUrls.clear();
+        this.earlyMp4Files = [];
         this.merger = new RollingCueMerger();
     }
 
     clearSubtitles() {
         this.cues.clear();
         this.pendingCues.clear();
+        this.playerTrack = null;
+        this.playerCues.clear();
         this.translator.clear();
         this.wrapper.replaceChildren();
         clearCues(this.video);
