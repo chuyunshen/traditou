@@ -34,7 +34,7 @@ flowchart TD
 | `content/stremio/page.js` | Runs as part of Stremio's page. Passes on the subtitle files that Stremio loads, and hides our text tracks from it. |
 | `content/core/VideoPlayerAdapter.js` | Connects everything: videos, episodes, settings, styles. |
 | `content/core/cues.js` | Reads subtitle files and corrects their times. |
-| `content/core/mp4Vtt.js` | Reads subtitles inside MP4 files, for the copy-protected shows of TV5+. |
+| `content/core/mp4Vtt.js` | Reads subtitles inside MP4 files, for Crave and the copy-protected shows of TV5+. |
 | `content/core/rollingCueMerger.js` | Merges rolling captions. |
 | `content/core/translator.js` | Queue for the built-in translator. What is shown next goes first. |
 | `content/core/loadingNotice.js` | The notice on the video while a language is loading, or when Chrome needs a click. |
@@ -61,8 +61,10 @@ As of December 2026:
 | Site | Subtitles | Next episode | Ads |
 | --- | --- | --- | --- |
 | Télé-Québec | files | new `<video>` | Part of the video, but not counted in the subtitle times. The playlist has the real position of each file. |
+| TVA+ | files, also when its own subtitles are off. The same player as Télé-Québec (Brightcove). | new `<video>` | Separate `<video title="Advertisement">`, which is ignored. |
 | Tou.tv | inside the video | same `<video>`, new source | |
 | TV5+ | many short files that each start from zero. The header (`X-TIMESTAMP-MAP`) has the real time. Copy-protected shows, like Désordres, have MP4 files instead, with the real time inside. | new `<video>` | Separate `<video title="Advertisement">`, which is ignored. |
+| Crave | MP4 files of 6 seconds, only while closed captions are on. The one with the timescale can arrive after the first subtitles. Shows that were captioned live, like Survivor Québec, have rolling captions that grow a few letters at a time. | same `<video>`, new source | Not seen yet. Subscriptions with ads are untested. |
 | Prime Video | one TTML file per language, for the whole episode | same `<video>`, new source | Part of the video, and not counted in the subtitle times. Nothing says where they are, so we compare with the site's own subtitles, which are hidden but still on the page: when one appears and ours isn't due, all are moved. |
 | Stremio | one SRT or WebVTT file, from any website. Videos can also have subtitles inside, which Stremio shows with the browser's text tracks. | new `<video>` | |
 
@@ -85,6 +87,7 @@ When the source of the video changes, all subtitles are removed, and files of th
 - Setting a text track to the mode it already has makes the subtitles flicker.
 - Chrome can keep drawing a subtitle that was removed while the source of the video changed. `clearCues` turns the track off and on to prevent it.
 - Prime Video has subtitles in several languages, and some French files say they are English. So the language is detected from the text, and subtitles that aren't French are left alone.
+- Crave has its subtitles in several languages too, with the language in the URL. When it loads those in another language, ours are removed so that its own are shown.
 - Prime Video sends its subtitles as a `.ttml2` file, or as an MP4 file with the same TTML inside. We have seen the second one with an ad blocker.
 - The site's subtitles are only hidden once there are others to show. If a site changes, viewers still have the original ones.
 - Stremio's add-ons can have their subtitles on any website. We don't want to ask for access to all of them, so `content/stremio/page.js` reads the files when Stremio does.

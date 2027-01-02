@@ -44,6 +44,36 @@ test("keeps showing a subtitle that was shown before its last cue arrived", () =
     expect(merger.add([cue(3, 4, " ")])).toEqual([]);
 });
 
+test("waits for the whole line when captions appear a few letters at a time", () => {
+    const merger = new RollingCueMerger();
+    // From Crave
+    expect(merger.add([
+        cue(40, 40.5, "J'ai toutes mes dents."),
+        cue(40.5, 41, "J'ai toutes mes dents.", "Avec moi, y aura pas de temps"),
+        cue(41, 41.1, "J'ai toutes mes dents.", "Avec moi, y aura pas de temps", "mort."),
+        cue(41.1, 41.2, "J'ai toutes mes dents.", "Avec moi, y aura pas de temps", "mort. Je s"),
+        cue(41.2, 41.9, "J'ai toutes mes dents.", "Avec moi, y aura pas de temps", "mort. Je suis un hyperactif."),
+        cue(41.9, 42, "Avec moi, y aura pas de temps", "mort. Je suis un hyperactif.", "Je"),
+    ])).toEqual([{
+        startTime: 40,
+        endTime: 41.9,
+        text: "J'ai toutes mes dents. Avec moi, y aura pas de temps mort. Je suis un hyperactif.",
+    }]);
+    // The next file goes on in the middle of a word
+    merger.add([cue(42, 43, "Avec moi, y aura pas de temps", "mort. Je suis un hyperactif.", "Je suis pas venu ici")]);
+    expect(merger.takeDue(41)).toEqual([{ startTime: 41.9, endTime: 43, text: "Je suis pas venu ici" }]);
+});
+
+test("a dash that appears alone belongs to the new line, not to an earlier line with a dash", () => {
+    const merger = new RollingCueMerger();
+    merger.add([
+        cue(1, 2, "- Go!", "(♪)"),
+        cue(2, 2.1, "- Go!", "(♪)", "-"),
+        cue(2.1, 4, "- Go!", "(♪)", "- Et déjà, le premier obstacle"),
+    ]);
+    expect(merger.takeDue(1)).toEqual([{ startTime: 1, endTime: 4, text: "- Go! (♪) - Et déjà, le premier obstacle" }]);
+});
+
 test("does not merge across a skip in the video", () => {
     const merger = new RollingCueMerger();
     merger.add([cue(1, 2, "Bonjour")]);

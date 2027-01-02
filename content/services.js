@@ -21,6 +21,13 @@ export const services = {
         controlsHeight: 110,
         hasRollingCaptions: true,
     },
+    "www.tvaplus.ca": {
+        originalSubtitlesSelector: ".vjs-text-track-display",
+        controlBarSelector: "[class*='before:tw-bg-black/40']",
+        controlsHiddenSelector: ".tw-opacity-0",
+        controlsHeight: 100,
+        hasRollingCaptions: true,
+    },
     "ici.tou.tv": {
         originalSubtitlesSelector: ".rc-cues-container",
         controlBarSelector: ".rcplayer-bottom-controller",
@@ -36,6 +43,14 @@ export const services = {
         controlsHeight: 95,
         hasRollingCaptions: true,
         timesRestartInEachFile: true,
+    },
+    "www.crave.ca": {
+        // Its class names end with random letters
+        originalSubtitlesSelector: ".shaka-text-container",
+        controlBarSelector: "[class*='webjasper-player-overlay__container']",
+        controlsHiddenSelector: "[class*='webjasper-player-overlay__hidden']",
+        controlsHeight: 115,
+        hasRollingCaptions: true,
     },
     "www.primevideo.com": {
         originalSubtitlesSelector: ".atvwebplayersdk-captions-text",

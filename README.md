@@ -21,11 +21,11 @@ Find it on the [Chrome Web Store](https://chrome.google.com/webstore/detail/trad
 | --- | --- |
 | [Tou.tv](https://ici.tou.tv/) | Works |
 | [TeleQuebec](https://telequebec.tv/) | Works |
+| [TVA+](https://www.tvaplus.ca) | Works, except for live TV and the episodes that are only on illico+ |
 | [TV5Plus](https://www.tv5plus.ca) | Works |
+| [Crave](https://www.crave.ca) | Works, also with the shows of Noovo. Turn on closed captions, in French. |
 | [Prime Video](https://primevideo.com) | Works |
 | [Stremio](https://web.stremio.com) | Works in the browser, with French subtitles. Not in its apps, which can't have extensions. |
-
-Noovo is now part of Crave, which is not supported.
 
 | Browser | |
 | --- | --- |

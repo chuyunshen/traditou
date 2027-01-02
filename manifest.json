@@ -24,6 +24,7 @@
       ],
     "host_permissions": [
         "https://*.telequebec.tv/*",
+        "https://*.tvaplus.ca/*",
         "https://*.brightcovecdn.com/*",
         "https://*.boltdns.net/*",
         "https://*.tou.tv/*",
@@ -31,6 +32,8 @@
         "https://*.primevideo.com/*",
         "https://*.pv-cdn.net/*",
         "https://*.tv5plus.ca/*",
+        "https://*.crave.ca/*",
+        "https://*.9c9media.com/*",
         "https://*.uplynk.com/*",
         "https://*.llnw.net/*"
     ],
@@ -38,9 +41,11 @@
       {
         "matches":[
           "https://telequebec.tv/*",
+          "https://www.tvaplus.ca/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
           "https://www.tv5plus.ca/*",
+          "https://www.crave.ca/*",
           "https://web.stremio.com/*"
         ],
         "js":["dist/content_bundle.js"]
@@ -57,9 +62,11 @@
         "resources": ["data/wordLevels.txt"],
         "matches": [
           "https://telequebec.tv/*",
+          "https://www.tvaplus.ca/*",
           "https://ici.tou.tv/*",
           "https://www.primevideo.com/*",
           "https://www.tv5plus.ca/*",
+          "https://www.crave.ca/*",
           "https://web.stremio.com/*"
         ]
       }

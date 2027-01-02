@@ -12,6 +12,7 @@ const SENTENCE_END = /[.!?…]["”»)\]]*$/;
  * TV captions roll: each cue repeats the previous lines and adds a new one, which is hard to read.
  *     cue 1: a b      cue 2: b c      cue 3: c d e      cue 4: d e f
  * This merges them into subtitles that don't repeat: "a b c", "d e f".
+ * In live captions, the last line also grows a few letters at a time: "Je", "Je suis", "Je suis venu".
  * Some shows have captions that don't roll. Those are only merged in the middle of a sentence.
  * Cues are added a few at a time, as the player loads them.
  */
@@ -60,18 +61,31 @@ export class RollingCueMerger {
     }
 
     hasNewLines(cue) {
-        return getLines(cue).some(line => !this.previousLines.includes(line) && !this.lines.includes(line));
+        const grownLine = this.getGrownLine(cue);
+        return this.getNewLines(cue).some(line => line !== grownLine);
+    }
+
+    getNewLines(cue) {
+        return getLines(cue).filter(line => !this.previousLines.includes(line) && !this.lines.includes(line));
     }
 
     repeatsLines(cue) {
-        return getLines(cue).some(line => this.lines.includes(line));
+        return Boolean(this.getGrownLine(cue)) || getLines(cue).some(line => this.lines.includes(line));
+    }
+
+    // Returns our last line with the letters that this cue adds to it, if it does
+    getGrownLine(cue) {
+        const lastLine = this.lines.at(-1);
+        if (!lastLine || getLines(cue).includes(lastLine)) return undefined;
+        return this.getNewLines(cue).find(line => line.startsWith(lastLine));
     }
 
     addLines(cue) {
-        const newLines = getLines(cue).filter(line => !this.previousLines.includes(line));
+        const newLines = this.getNewLines(cue);
         if (this.lines.length === 0) this.startTime = cue.startTime;
+        if (this.getGrownLine(cue)) this.lines.pop(); // newLines has all of it
         this.endTime = cue.endTime;
-        this.lines = [...new Set([...this.lines, ...newLines])];
+        this.lines = [...this.lines, ...new Set(newLines)];
     }
 
     flush() {

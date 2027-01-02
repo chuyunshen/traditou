@@ -4,6 +4,9 @@ function getFormat(url) {
   if (/_text_\d+\.mp4/.test(url)) return "ttml";
   // TV5+ puts the WebVTT of copy-protected shows inside MP4 files
   if (/\/SUB\d+_\w+\.(mp4|m4s)/.test(url)) return "mp4-vtt";
+  // Crave does this too, and has its subtitles in several languages
+  if (/\/textbox-[^/]*french[^?]*\.(mp4|m4s)/.test(url)) return "mp4-vtt";
+  if (/\/textbox-[^?]*\.m4s/.test(url)) return "other-language";
   if (url.includes(".vtt")) return "vtt";
   if (/subtitle.*\.m3u8/.test(url)) return "playlist";
   return null;

@@ -2,6 +2,7 @@
  * The parts of the browser that jsdom doesn't have: text tracks, a built-in translator and the
  * extension API.
  */
+import { TextDecoder } from "node:util";
 import { jest } from "@jest/globals";
 
 class FakeCueList extends Array {
@@ -71,6 +72,7 @@ export function installBrowser(settings) {
             observers.push(this);
         }
     };
+    globalThis.TextDecoder = TextDecoder;
     globalThis.ResizeObserver = class {
         observe() {}
         disconnect() {}

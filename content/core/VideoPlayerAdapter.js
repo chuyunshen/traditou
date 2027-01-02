@@ -49,6 +49,7 @@ export class VideoPlayerAdapter {
         this.lastFile = Promise.resolve();
         this.playlistOffsets = new Map();
         this.mp4Timescale = null;
+        this.earlyMp4Files = []; // the ones that arrived before the timescale
         this.playerTrack = null;
         this.playerCues = new Set();
         this.merger = new RollingCueMerger();
@@ -163,7 +164,9 @@ export class VideoPlayerAdapter {
 
     onMessage(message, sendResponse) {
         if (message.type === "FETCH_SUBTITLE_FROM_PAGE") {
-            if (!this.config.sendsSubtitles) this.fetchSubtitles(message);
+            if (this.config.sendsSubtitles) return;
+            if (message.format === "other-language") this.leaveSubtitlesAlone();
+            else this.fetchSubtitles(message);
         } else if (message.type === "GET_TRANSLATION_STATUS") {
             sendResponse(this.translator.status);
         }
@@ -228,6 +231,15 @@ export class VideoPlayerAdapter {
         })();
     }
 
+    // The player has started to load subtitles that aren't in French, so show those
+    leaveSubtitlesAlone() {
+        const { lastFile } = this;
+        this.lastFile = (async () => {
+            await lastFile;
+            if (this.fetchedUrls.size > 0) this.removeAllCues();
+        })();
+    }
+
     // For a file with all subtitles of the video, that the player has just started to show
     replaceSubtitles(content) {
         this.onPageChange();
@@ -257,7 +269,11 @@ export class VideoPlayerAdapter {
         if (format === "mp4-vtt") {
             const timescale = getTimescale(content);
             if (timescale) this.mp4Timescale = timescale;
-            return timescale ? [] : parseMp4Vtt(content, this.mp4Timescale);
+            else this.earlyMp4Files.push(content);
+            if (!this.mp4Timescale) return [];
+            const files = this.earlyMp4Files;
+            this.earlyMp4Files = [];
+            return files.flatMap(file => parseMp4Vtt(file, this.mp4Timescale));
         }
 
         const cues = await parseVtt(content);
@@ -426,6 +442,7 @@ export class VideoPlayerAdapter {
     removeAllCues() {
         this.clearSubtitles();
         this.fetchedUrls.clear();
+        this.earlyMp4Files = [];
         this.merger = new RollingCueMerger();
     }
 

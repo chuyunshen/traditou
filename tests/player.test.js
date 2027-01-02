@@ -13,6 +13,7 @@ const { askForReview } = await import("../content/core/reviewRequest");
 const { SubtitleTranslator } = await import("../content/core/translator");
 const { getDefaultLanguage } = await import("../languages");
 const { services } = await import("../content/services");
+const { createFile, init } = await import("./mp4Files");
 
 const cue = (startTime, endTime, text) => ({ startTime, endTime, text });
 const wait = () => jest.advanceTimersByTimeAsync(1100);
@@ -240,6 +241,34 @@ test("translates what is about to be shown first", async () => {
     translator.translator = { translate: async text => text };
     await translator.run();
     expect(order).toEqual(["now", "now, difficult words", "next", "later", "later, difficult words", "past"]);
+});
+
+test("Crave: a subtitle file can arrive before the one with the timescale", async () => {
+    await start("www.crave.ca");
+    const files = [["1", createFile(0, [[2, "Un"]])], ["init", init], ["2", createFile(100, [[2, "Deux"]])]];
+    for (const [name, file] of files) {
+        globalThis.fetch = jest.fn(async () => ({ ok: true, arrayBuffer: async () => file }));
+        chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url: `https://site/${name}.m4s`, format: "mp4-vtt" });
+        await wait();
+    }
+    expect(getShownSubtitles(video)).toContain("Un\n[en] Un");
+});
+
+test("Crave: shows the site's subtitles after switching to another language, and ours after switching back", async () => {
+    await start("www.crave.ca");
+    const load = async (name, format) => {
+        const file = name === "init" ? init : createFile(0, [[2, "Un"]]);
+        globalThis.fetch = jest.fn(async () => ({ ok: true, arrayBuffer: async () => file }));
+        chrome.tabs.sendMessage(1, { type: "FETCH_SUBTITLE_FROM_PAGE", url: `https://site/${name}.m4s`, format });
+        await wait();
+    };
+    await load("init", "mp4-vtt");
+    await load("french", "mp4-vtt");
+    expect(getShownSubtitles(video)).toEqual(["Un\n[en] Un"]);
+    await load("english", "other-language");
+    expect(getShownSubtitles(video)).toEqual([]);
+    await load("french", "mp4-vtt");
+    expect(getShownSubtitles(video)).toEqual(["Un\n[en] Un"]);
 });
 
 test("goes on when Chrome stops the translator, and when one line can't be translated", async () => {
@@ -536,8 +565,8 @@ describe("next episode", () => {
         expect(getShownSubtitles(video)).toEqual(["Deux\n[en] Deux"]);
     });
 
-    test("Télé-Québec: new <video>", async () => {
-        await start("telequebec.tv");
+    test.each(["telequebec.tv", "www.tvaplus.ca"])("%s: new <video>", async hostname => {
+        await start(hostname);
         loadFile("https://site/1.vtt", [cue(1, 2, "Un")]);
         await wait();
         expect(getShownSubtitles(video)).toEqual(["Un\n[en] Un"]);

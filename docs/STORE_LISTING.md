@@ -17,7 +17,7 @@ Traditou shows the original French subtitles together with a translation. Or tel
 In other words: Traditou could already traduire tout. Now it can also traduire pas tout!
 
 NEW
-• Works on Stremio, in the browser
+• Works on Crave and TVA+, and on Stremio in the browser
 • Translate only the difficult words, for your level: from A1 (absolute beginner) to C1 (advanced)
 • Automatic translation: no need to translate the page yourself anymore
 • Prime Video, Tou.tv, TeleQuebec and TV5Plus work again
@@ -31,10 +31,10 @@ FOUR WAYS TO WATCH
 Traditou also turns TV-style rolling captions, which are hard to follow, into subtitles that are easy to read.
 
 WHERE IT WORKS
-Tou.tv, TeleQuebec.tv, TV5Plus.ca, Prime Video and web.stremio.com, for shows that have French subtitles. Not in Stremio's apps, only in the browser.
+Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video and web.stremio.com, for shows that have French subtitles. Not in Stremio's apps, only in the browser.
 
 HOW TO USE IT
-1. Turn on the French subtitles in the video player. On Tou.tv this isn't needed.
+1. Turn on the French subtitles in the video player. On Tou.tv and TVA+ this isn't needed.
 2. Play the video. The subtitles are translated automatically.
 3. Click the Traditou icon to choose what to see, your level and your language. Pin it to Chrome's toolbar to keep it close.
 
@@ -58,7 +58,7 @@ Traditou affiche les sous-titres français originaux avec leur traduction. Ou in
 Autrement dit : Traditou savait déjà traduire tout. Maintenant, il sait aussi traduire pas tout !
 
 NOUVEAU
-• Fonctionne avec Stremio, dans le navigateur
+• Fonctionne avec Crave et TVA+, et avec Stremio dans le navigateur
 • Traduction des mots difficiles seulement, selon votre niveau : de A1 (grand débutant) à C1 (avancé)
 • Traduction automatique : plus besoin de traduire la page vous-même
 • Prime Video, Tou.tv, Télé-Québec et TV5+ fonctionnent à nouveau
@@ -72,10 +72,10 @@ QUATRE FAÇONS DE REGARDER
 Traditou transforme aussi les sous-titres défilants de la télé, difficiles à suivre, en sous-titres faciles à lire.
 
 OÙ ÇA MARCHE
-Tou.tv, TeleQuebec.tv, TV5Plus.ca, Prime Video et web.stremio.com, pour les émissions qui ont des sous-titres français. Pour Stremio, seulement dans le navigateur, pas dans ses applications.
+Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video et web.stremio.com, pour les émissions qui ont des sous-titres français. Pour Stremio, seulement dans le navigateur, pas dans ses applications.
 
 COMMENT L'UTILISER
-1. Activez les sous-titres français dans le lecteur vidéo. Sur Tou.tv, ce n'est pas nécessaire.
+1. Activez les sous-titres français dans le lecteur vidéo. Sur Tou.tv et TVA+, ce n'est pas nécessaire.
 2. Lancez la vidéo. Les sous-titres sont traduits automatiquement.
 3. Cliquez sur l'icône de Traditou pour choisir l'affichage, votre niveau et votre langue. Épinglez-la à la barre d'outils de Chrome pour la garder à portée de main.
 
@@ -99,7 +99,7 @@ Traditou muestra los subtítulos originales en francés junto con una traducció
 En otras palabras: Traditou ya sabía «traduire tout» (traducir todo). ¡Ahora también sabe «traduire pas tout» (traducir no todo)!
 
 NOVEDADES
-• Funciona con Stremio, en el navegador
+• Funciona con Crave y TVA+, y con Stremio en el navegador
 • Traduce solo las palabras difíciles, según tu nivel: de A1 (principiante absoluto) a C1 (avanzado)
 • Traducción automática: ya no tienes que traducir la página
 • Prime Video, Tou.tv, Télé-Québec y TV5+ vuelven a funcionar
@@ -113,10 +113,10 @@ CUATRO MANERAS DE VER
 Traditou también convierte los subtítulos de televisión que se desplazan, difíciles de seguir, en subtítulos fáciles de leer.
 
 DÓNDE FUNCIONA
-Tou.tv, TeleQuebec.tv, TV5Plus.ca, Prime Video y web.stremio.com, con los programas que tienen subtítulos en francés. En Stremio, solo en el navegador, no en sus aplicaciones.
+Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video y web.stremio.com, con los programas que tienen subtítulos en francés. En Stremio, solo en el navegador, no en sus aplicaciones.
 
 CÓMO SE USA
-1. Activa los subtítulos en francés en el reproductor. En Tou.tv no hace falta.
+1. Activa los subtítulos en francés en el reproductor. En Tou.tv y TVA+ no hace falta.
 2. Pon el video. Los subtítulos se traducen automáticamente.
 3. Haz clic en el icono de Traditou para elegir qué ver, tu nivel y tu idioma. Fíjalo en la barra de herramientas de Chrome para tenerlo a mano.
 
@@ -133,7 +133,7 @@ Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar.
 
 ## What's new in 1.4.0
 
-• Works on Stremio, in the browser (web.stremio.com). Chrome may ask you to accept the access to this website.
+• Works on Crave (crave.ca) and TVA+ (tvaplus.ca), and on Stremio in the browser (web.stremio.com). Chrome may ask you to accept the access to these websites.
 • Fixed: the translation could stop after choosing a new language
 
 ## Images
@@ -152,6 +152,6 @@ The store shows the localized screenshots of a language first, then the regular 
 - **Single purpose:** Shows the subtitles of streaming websites with a translation, or with only the difficult words translated, for people who are learning French.
 - **storage:** Remembers the chosen option, French level and language, and how many episodes were watched, to ask for a review once. This stays in the browser.
 - **webRequest:** Notices when the video player loads a subtitle file, so that Traditou can show and translate it. Requests are not changed or stored.
-- **Host permissions:** The streaming websites (Tou.tv, TeleQuebec, TV5Plus, Prime Video and web.stremio.com), where the subtitles are shown, and the servers that these websites load their subtitle files from.
+- **Host permissions:** The streaming websites (Tou.tv, TeleQuebec, TVA+, TV5Plus, Crave, Prime Video and web.stremio.com), where the subtitles are shown, and the servers that these websites load their subtitle files from.
 - **Remote code:** No.
 - **Data usage:** Select nothing, since no data is collected, and tick the three statements at the bottom.
