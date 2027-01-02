@@ -140,10 +140,10 @@ Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar.
 
 In `docs/store/`, as PNG files without transparency:
 
-The store shows the localized screenshots of a language first, then the regular ones, so no image should be in both.
+The store only shows the regular screenshots in languages that have no localized ones, like German (checked on the live page on January 2, 2027; Google's documentation says that it shows both). So every list needs all four, in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`, `4-options`.
 
-- **Regular screenshot** (1280 × 800): only `4-options`
-- **Localized screenshots** (1280 × 800), in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`. Use the same three for English and French. For Spanish, use the three in `docs/store/es/`, which show Spanish translations.
+- **Regular screenshots** (1280 × 800): the four in `docs/store/`
+- **Localized screenshots** (1280 × 800): the same four for English and French. For Spanish, the four in `docs/store/es/`, which show Spanish translations.
 - **Small promo tile** (440 × 280): `small-promo-tile`
 - **Marquee promo tile** (1400 × 560): `marquee-promo-tile`
 
