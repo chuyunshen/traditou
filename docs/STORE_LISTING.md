@@ -4,6 +4,8 @@ Copy this to the [dashboard](https://chrome.google.com/webstore/devconsole) when
 
 The title and the summary come from `_locales/`. Set the category to **Education**.
 
+**Don't list the websites in the summary or the description.** Google rejected 1.4.0 for keyword spam because both named seven. [Its rule](https://developer.chrome.com/docs/webstore/program-policies/spam-faq): name at most five websites, use the same one fewer than five times, and link to a longer list. Ours is the table in the README.
+
 ## Description
 
 Choose the language at the top of the store listing page, and paste the text for each one.
@@ -17,10 +19,9 @@ Traditou shows the original French subtitles together with a translation. Or tel
 In other words: Traditou could already traduire tout. Now it can also traduire pas tout!
 
 NEW
-• Works on Crave and TVA+, and on Stremio in the browser
+• Works on more streaming sites
 • Translate only the difficult words, for your level: from A1 (absolute beginner) to C1 (advanced)
 • Automatic translation: no need to translate the page yourself anymore
-• Prime Video, Tou.tv, TeleQuebec and TV5Plus work again
 
 FOUR WAYS TO WATCH
 1. Original + translated subtitles
@@ -31,10 +32,10 @@ FOUR WAYS TO WATCH
 Traditou also turns TV-style rolling captions, which are hard to follow, into subtitles that are easy to read.
 
 WHERE IT WORKS
-Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video and web.stremio.com, for shows that have French subtitles. Not in Stremio's apps, only in the browser.
+On Canadian streaming sites like Tou.tv and Crave, and on Prime Video, for shows that have French subtitles. All the sites: https://github.com/chuyunshen/traditou#where-it-works
 
 HOW TO USE IT
-1. Turn on the French subtitles in the video player. On Tou.tv and TVA+ this isn't needed.
+1. Turn on the French subtitles in the video player. On some sites this isn't needed.
 2. Play the video. The subtitles are translated automatically.
 3. Click the Traditou icon to choose what to see, your level and your language. Pin it to Chrome's toolbar to keep it close.
 
@@ -43,7 +44,7 @@ The first time you use a language, Chrome downloads a small language model. The 
 Automatic translation needs Chrome 138 or later on a computer. In older versions, translate the page with Google Translate.
 
 PRIVACY
-Subtitles are translated on your computer, and Traditou doesn't collect any data. When you install it, Chrome warns that Traditou can read and change your data on some websites. These are the streaming websites above and the servers their subtitles come from. Traditou only uses this to read the subtitles and show them on the video.
+Subtitles are translated on your computer, and Traditou doesn't collect any data. When you install it, Chrome warns that Traditou can read and change your data on some websites. These are the streaming websites it works on and the servers their subtitles come from. Traditou only uses this to read the subtitles and show them on the video.
 
 Traditou is free and open source: https://github.com/chuyunshen/traditou
 
@@ -58,10 +59,9 @@ Traditou affiche les sous-titres français originaux avec leur traduction. Ou in
 Autrement dit : Traditou savait déjà traduire tout. Maintenant, il sait aussi traduire pas tout !
 
 NOUVEAU
-• Fonctionne avec Crave et TVA+, et avec Stremio dans le navigateur
+• Fonctionne sur plus de sites
 • Traduction des mots difficiles seulement, selon votre niveau : de A1 (grand débutant) à C1 (avancé)
 • Traduction automatique : plus besoin de traduire la page vous-même
-• Prime Video, Tou.tv, Télé-Québec et TV5+ fonctionnent à nouveau
 
 QUATRE FAÇONS DE REGARDER
 1. Sous-titres originaux + traduction
@@ -72,10 +72,10 @@ QUATRE FAÇONS DE REGARDER
 Traditou transforme aussi les sous-titres défilants de la télé, difficiles à suivre, en sous-titres faciles à lire.
 
 OÙ ÇA MARCHE
-Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video et web.stremio.com, pour les émissions qui ont des sous-titres français. Pour Stremio, seulement dans le navigateur, pas dans ses applications.
+Sur des sites canadiens comme Tou.tv et Crave, et sur Prime Video, pour les émissions qui ont des sous-titres français. Tous les sites : https://github.com/chuyunshen/traditou#where-it-works
 
 COMMENT L'UTILISER
-1. Activez les sous-titres français dans le lecteur vidéo. Sur Tou.tv et TVA+, ce n'est pas nécessaire.
+1. Activez les sous-titres français dans le lecteur vidéo. Sur certains sites, ce n'est pas nécessaire.
 2. Lancez la vidéo. Les sous-titres sont traduits automatiquement.
 3. Cliquez sur l'icône de Traditou pour choisir l'affichage, votre niveau et votre langue. Épinglez-la à la barre d'outils de Chrome pour la garder à portée de main.
 
@@ -84,7 +84,7 @@ La première fois que vous utilisez une langue, Chrome télécharge un petit mod
 La traduction automatique demande Chrome 138 ou une version plus récente, sur un ordinateur. Avec une version plus ancienne, traduisez la page avec Google Traduction.
 
 CONFIDENTIALITÉ
-Les sous-titres sont traduits sur votre ordinateur, et Traditou ne recueille aucune donnée. À l'installation, Chrome avertit que Traditou peut lire et modifier vos données sur certains sites. Ce sont les sites de diffusion ci-dessus et les serveurs d'où viennent leurs sous-titres. Traditou s'en sert seulement pour lire les sous-titres et les afficher sur la vidéo.
+Les sous-titres sont traduits sur votre ordinateur, et Traditou ne recueille aucune donnée. À l'installation, Chrome avertit que Traditou peut lire et modifier vos données sur certains sites. Ce sont les sites où il fonctionne et les serveurs d'où viennent leurs sous-titres. Traditou s'en sert seulement pour lire les sous-titres et les afficher sur la vidéo.
 
 Traditou est gratuit et son code est ouvert : https://github.com/chuyunshen/traditou
 
@@ -99,10 +99,9 @@ Traditou muestra los subtítulos originales en francés junto con una traducció
 En otras palabras: Traditou ya sabía «traduire tout» (traducir todo). ¡Ahora también sabe «traduire pas tout» (traducir no todo)!
 
 NOVEDADES
-• Funciona con Crave y TVA+, y con Stremio en el navegador
+• Funciona en más sitios
 • Traduce solo las palabras difíciles, según tu nivel: de A1 (principiante absoluto) a C1 (avanzado)
 • Traducción automática: ya no tienes que traducir la página
-• Prime Video, Tou.tv, Télé-Québec y TV5+ vuelven a funcionar
 
 CUATRO MANERAS DE VER
 1. Subtítulos originales + traducción
@@ -113,10 +112,10 @@ CUATRO MANERAS DE VER
 Traditou también convierte los subtítulos de televisión que se desplazan, difíciles de seguir, en subtítulos fáciles de leer.
 
 DÓNDE FUNCIONA
-Tou.tv, TeleQuebec.tv, TVAPlus.ca, TV5Plus.ca, Crave, Prime Video y web.stremio.com, con los programas que tienen subtítulos en francés. En Stremio, solo en el navegador, no en sus aplicaciones.
+En sitios canadienses como Tou.tv y Crave, y en Prime Video, con los programas que tienen subtítulos en francés. Todos los sitios: https://github.com/chuyunshen/traditou#where-it-works
 
 CÓMO SE USA
-1. Activa los subtítulos en francés en el reproductor. En Tou.tv y TVA+ no hace falta.
+1. Activa los subtítulos en francés en el reproductor. En algunos sitios no hace falta.
 2. Pon el video. Los subtítulos se traducen automáticamente.
 3. Haz clic en el icono de Traditou para elegir qué ver, tu nivel y tu idioma. Fíjalo en la barra de herramientas de Chrome para tenerlo a mano.
 
@@ -125,7 +124,7 @@ La primera vez que usas un idioma, Chrome descarga un pequeño modelo de idioma.
 La traducción automática necesita Chrome 138 o posterior en una computadora. En versiones anteriores, traduce la página con el Traductor de Google.
 
 PRIVACIDAD
-Los subtítulos se traducen en tu computadora y Traditou no recopila ningún dato. Al instalarlo, Chrome avisa que Traditou puede leer y cambiar tus datos en algunos sitios web. Son las plataformas mencionadas y los servidores de donde vienen sus subtítulos. Traditou solo lo usa para leer los subtítulos y mostrarlos en el video.
+Los subtítulos se traducen en tu computadora y Traditou no recopila ningún dato. Al instalarlo, Chrome avisa que Traditou puede leer y cambiar tus datos en algunos sitios web. Son los sitios en los que funciona y los servidores de donde vienen sus subtítulos. Traditou solo lo usa para leer los subtítulos y mostrarlos en el video.
 
 Traditou es gratis y de código abierto: https://github.com/chuyunshen/traditou
 
@@ -133,17 +132,17 @@ Estos sitios cambian a menudo, y eso puede hacer que Traditou deje de funcionar.
 
 ## What's new in 1.4.0
 
-• Works on Crave (crave.ca) and TVA+ (tvaplus.ca), and on Stremio in the browser (web.stremio.com). Chrome may ask you to accept the access to these websites.
+• Works on more streaming sites. Chrome may ask you to accept the access to them.
 • Fixed: the translation could stop after choosing a new language
 
 ## Images
 
 In `docs/store/`, as PNG files without transparency:
 
-The store only shows the regular screenshots in languages that have no localized ones, like German (checked on the live page on January 2, 2027; Google's documentation says that it shows both). So every list needs all four, in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`, `4-options`.
+The store only shows the regular screenshots in languages that have no localized ones, like German (checked on the live page on January 2, 2027; Google's documentation says that it shows both). So every list needs all five, which is the most that the store allows, in this order: `1-translated-subtitles`, `2-difficult-words`, `3-languages`, `4-options`, `5-sites`. Google allows naming all the websites in a picture, so `5-sites` has the full list. Update it when a website is added.
 
-- **Regular screenshots** (1280 × 800): the four in `docs/store/`
-- **Localized screenshots** (1280 × 800): the same four for English and French. For Spanish, the four in `docs/store/es/`, which show Spanish translations.
+- **Regular screenshots** (1280 × 800): the five in `docs/store/`
+- **Localized screenshots** (1280 × 800): the same five for English and French. For Spanish, the five in `docs/store/es/`, which show Spanish translations.
 - **Small promo tile** (440 × 280): `small-promo-tile`
 - **Marquee promo tile** (1400 × 560): `marquee-promo-tile`
 
